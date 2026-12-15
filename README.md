@@ -1,49 +1,95 @@
-# Liver Atlas
+<p align="center">
+  <a href="https://caizongyuan.github.io/liver-atlas/"><img src="docs/images/atlas-en.webp" width="100%" alt="Liver Atlas — From abdominal CT to 3D reconstruction. A transparent liver reveals the portal vein in red, hepatic veins in blue and lesions in gold."></a>
+</p>
 
-[Open the course](https://caizongyuan.github.io/liver-atlas/) · [简体中文](README.zh-CN.md) · [Data & methods](DATA.md)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  <br><br>
+  <a href="https://caizongyuan.github.io/liver-atlas/#/en/slicer"><strong>Start the course →</strong></a>　 · 　<a href="https://caizongyuan.github.io/liver-atlas/#/en/reconstruct">Explore in 3D</a>　 · 　<a href="https://caizongyuan.github.io/liver-atlas/#/en/challenge">Take the challenge</a>
+</p>
 
-Learn to turn abdominal CT scans into 3D liver models and check what the reconstruction missed. Eight interactive lessons pair a **3D Slicer** and **TotalSegmentator** walkthrough with real, precomputed examples from ten public scans. Switch between English and Simplified Chinese from any chapter.
+**Liver Atlas** is a hands-on course in reading abdominal CT, building 3D models and checking AI segmentations. Follow along in **3D Slicer** with **TotalSegmentator**, or open the interactive examples in a WebGL browser. The browser uses precomputed results, so you can start without installing the imaging software.
 
-[![Explore the liver, portal vein, hepatic veins and lesions](public/data/cover.webp)](https://caizongyuan.github.io/liver-atlas/#/en/reconstruct)
+<p align="center"><b>8 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
 
-## Case conference exercise
+## Can you spot what the model missed?
 
-[Blind challenge](https://caizongyuan.github.io/liver-atlas/#/en/challenge) · [Vessel map](https://caizongyuan.github.io/liver-atlas/#/en/risk) · [Synchronized A/B lab](https://caizongyuan.github.io/liver-atlas/#/en/dual) · [Discussion checklist](https://caizongyuan.github.io/liver-atlas/#/en/review)
+Start with **Case 01**. Scroll through the CT and mark any sites the AI may have missed. Lock your marks, reveal the reference masks and check each label against adjacent slices. Then follow a nearby vein back to the image.
 
-Mark potential misses on CT before revealing the reference labels. Trace adjacent veins and compare two segment selections. Bring either selection into the review and track unresolved questions across six topics.
+[![Case 01 showing a hepatic vein centerline beside its matching axial CT slice](docs/images/trace-en.webp)](https://caizongyuan.github.io/liver-atlas/#/en/risk/case01/1)
 
-[Review three public cases](https://caizongyuan.github.io/liver-atlas/#/en/review). Select a label to link its CT slice and 3D location. Check overlapping annotations, compare the published remnant with the current simulation, and print a one-page discussion brief. The checklist is local to the open tab and resets on refresh.
+*Case 01 · Label 01.* In the [vessel map](https://caizongyuan.github.io/liver-atlas/#/en/risk/case01/1), select **Hepatic → Anchor** to find the view above. Play the trace to follow the centerline through successive slices. Red points show where the AI missed the reference centerline.
 
-## Try a lesson
+<details>
+<summary><strong>After the challenge · Why seven labels can mislead you</strong></summary>
 
-| Topic | Exercise |
+In Case 01, label 02 lies entirely inside label 01. Labels 04 and 05 also share voxels. Adding all seven volumes would double-count **15.13 mL**. Their union measures **30.64 mL**.
+
+Label 03 has **zero overlap** with the AI prediction. Open [case review](https://caizongyuan.github.io/liver-atlas/#/en/review/case01), select 03 and switch between **AI check** and **CT only**. The reference labels identify regions to inspect. Their count alone cannot establish the number of distinct lesions.
+
+</details>
+
+## Compare two segment selections
+
+[![Animated comparison of removing S5 through S8 in plan A and S6 and S7 in plan B](docs/images/plans.webp)](https://caizongyuan.github.io/liver-atlas/#/en/dual/case01)
+
+Teal shows the retained liver and coral shows the selected segments moving away. The two values beneath each model give the retained liver volume and the lesion volume inside that region.
+
+| Case 01 exercise | Segments removed | Retained liver | Retained lesion union |
+| --- | --- | ---: | ---: |
+| A · Right lobe | S5–S8 | 778.25 mL | 1.13 mL |
+| B · Right posterior | S6–S7 | 1,583.51 mL | 3.25 mL |
+
+[Open the synchronized lab →](https://caizongyuan.github.io/liver-atlas/#/en/dual/case01) Toggle S5 in one view. Which labels change sides? Send either selection to the [case conference](https://caizongyuan.github.io/liver-atlas/#/en/review/case01) to compare it with the published preoperative plan and print a one-page brief. Review progress stays in the tab until refresh.
+
+> These exercises teach spatial reasoning and model evaluation. A geometric overlap cannot establish vascular invasion, postoperative function or the suitability of a procedure.
+
+## Course guide
+
+| Lesson | What you will do |
 | --- | --- |
-| [3D Slicer](https://caizongyuan.github.io/liver-atlas/#/en/slicer) | Import DICOM and follow a vessel between axial slices. |
-| [Lesion review](https://caizongyuan.github.io/liver-atlas/#/en/lesions) | Locate individual lesions and compare their coverage. |
-| [3D reconstruction](https://caizongyuan.github.io/liver-atlas/#/en/reconstruct) | Rotate the liver, change its opacity and isolate either venous tree. |
-| [nnU-Net](https://caizongyuan.github.io/liver-atlas/#/en/network) | Inspect encoder and decoder responses and the released training traces. |
-| [Couinaud segments](https://caizongyuan.github.io/liver-atlas/#/en/segments) | Measure the eight regions in a reference-adjusted partition. |
-| [Volume simulation](https://caizongyuan.github.io/liver-atlas/#/en/plan) | Play a geometric separation and compare remaining volumes. |
-| [Error atlas](https://caizongyuan.github.io/liver-atlas/#/en/compare) | Review 3D surfaces, missed voxels and boundary distances. |
-| [Vessel evaluation](https://caizongyuan.github.io/liver-atlas/#/en/veins) | Explore all ten cases and download the metrics as CSV. |
+| **01**　[Read CT in 3D Slicer](https://caizongyuan.github.io/liver-atlas/#/en/slicer) | Import DICOM, adjust the window and follow a vessel across slices. |
+| **02**　[Review lesions](https://caizongyuan.github.io/liver-atlas/#/en/lesions) | Check how much of each reference label the model captured. |
+| **03**　[Reconstruct the liver](https://caizongyuan.github.io/liver-atlas/#/en/reconstruct) | Rotate the surface, adjust opacity and isolate each venous tree. |
+| **04**　[Look inside nnU-Net](https://caizongyuan.github.io/liver-atlas/#/en/network) | Inspect feature maps and explore 1,000 epochs of training history. |
+| **05**　[Map Couinaud segments](https://caizongyuan.github.io/liver-atlas/#/en/segments) | Isolate each of the eight regions and check its volume. |
+| **06**　[Simulate a resection](https://caizongyuan.github.io/liver-atlas/#/en/plan) | Change a selection and recalculate the retained fraction. |
+| **07**　[Audit the reconstruction](https://caizongyuan.github.io/liver-atlas/#/en/compare) | Compare surface distances, reference masks and prediction errors. |
+| **08**　[Evaluate vessel coverage](https://caizongyuan.github.io/liver-atlas/#/en/veins) | Compare ten cases by vessel size and export the measurements as CSV. |
 
-The site runs in a modern browser with WebGL. The exercises illustrate imaging methods and measurement uncertainty. They do not establish clinical safety or recommend a procedure.
+All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and the four case conference exercises. Use the language switcher to keep your place when changing languages.
 
 ## Run locally
 
-Use Node.js 24 and npm.
+[![Course site](https://github.com/CaiZongyuan/liver-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/CaiZongyuan/liver-atlas/actions/workflows/pages.yml)
+
+Use **Node.js 24** and npm. The teaching assets are included in the repository.
 
 ```sh
+git clone https://github.com/CaiZongyuan/liver-atlas.git
+cd liver-atlas
 npm ci
 npm run dev
 ```
 
-`npm run check` validates the public assets and recomputes volume and overlap checks. `npm run build` produces a static site in `dist/`. Use `npm run preview` to inspect it. GitHub Actions builds on pull requests and deploys `main` to GitHub Pages.
+Open the local URL printed by Vite. Run `npm run check` to verify the data, `npm run build` to create `dist/` and `npm run preview` to inspect the production build. GitHub Actions checks pull requests and deploys `main` to GitHub Pages.
 
-## Extend the course
+<details>
+<summary><strong>Extend the course or reproduce the measurements</strong></summary>
 
-The lesson sequence and bilingual text live in `src/course.js`. `src/lab.js` handles slice overlays and simulation. `src/viewer.js` renders the compressed meshes. Add new examples with a public source, asset license and a documented measurement convention. Keep raw clinical records outside the repository.
+| Area | Starting points |
+| --- | --- |
+| Lessons and translations | [Course text](src/course.js) · [Navigation](src/main.js) |
+| Slices and meshes | [Interactive labs](src/lab.js) · [Three.js viewer](src/viewer.js) |
+| Case conference | [Challenge](src/challenge.js) · [Vessel map](src/risk.js) · [A/B comparison](src/dual.js) · [Review](src/review.js) |
+| Spatial analysis | [Asset generator](scripts/spatial.py) · [Checks](scripts/check.mjs) · [Formats and metrics](DATA.md) |
 
-## License and credit
+To regenerate spatial data from the distributed masks, install NumPy, SciPy and scikit-image, then run `python scripts/spatial.py` and `npm run check`. For new cases, document the public source, license and measurement conventions. Keep raw clinical records outside the repository.
 
-The project code and original course text are available under the [MIT License](LICENSE). The public imaging derivatives credit Simpson et al., The Cancer Imaging Archive, [Colorectal Liver Metastases](https://doi.org/10.7937/QXK2-QG03), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [DATA.md](DATA.md) for modifications, model sources and limitations.
+</details>
+
+## Data and license
+
+The course uses cropped CT previews, derived meshes and reference labels from Simpson et al., [Colorectal Liver Metastases](https://doi.org/10.7937/QXK2-QG03), The Cancer Imaging Archive. The ten teaching cases come from one collection. See [Data & methods](DATA.md) for preprocessing, model credits and evaluation limits.
+
+[MIT · Code and original course text](LICENSE)　 · 　[CC BY 4.0 · Imaging derivatives](https://creativecommons.org/licenses/by/4.0/)　 · 　[Third-party notices](public/third-party.txt)
