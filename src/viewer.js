@@ -1,3 +1,4 @@
+import { overlays } from "./spatial-view.js";
 import * as T from "three";
 import { colors, inflate, palette, t } from "./common.js";
 
@@ -30,12 +31,12 @@ function decode(buffer) {
   return arrays;
 }
 
-export async function createViewer(host, id, mode, signal) {
+export async function createViewer(host, id, mode, signal, sync) {
   const hero = mode === "home";
   const canvas = host.querySelector("canvas");
   const bundles = [mode === "veins" ? id + "-veins" : id];
-  if (mode === "review") bundles.push(id + "-labels");
-  if (["segments", "plan", "review"].includes(mode))
+  if (mode === "review" || mode === "risk") bundles.push(id + "-labels");
+  if (["segments", "plan", "review", "dual"].includes(mode))
     bundles.push(id + "-parts");
   if (mode === "compare" || mode === "plan") bundles.push(id + "-error");
   const payloads = await Promise.all(bundles.map((x) => inflate(x + ".mesh")));
@@ -107,6 +108,9 @@ export async function createViewer(host, id, mode, signal) {
     objects.cursor = ring;
     model.add(ring);
   }
+  const overlay = ["risk", "dual"].includes(mode)
+    ? overlays(model, center)
+    : null;
   let pitch = 0.12,
     yaw = -0.35,
     zoom = 1,
@@ -151,7 +155,7 @@ export async function createViewer(host, id, mode, signal) {
       compare = "whole",
       layer = "both",
     } = opt;
-    for (const m of model.children) {
+    for (const m of Object.values(objects)) {
       m.visible = false;
       m.position.set(0, 0, 0);
     }
@@ -181,11 +185,19 @@ export async function createViewer(host, id, mode, signal) {
         ring.quaternion.copy(model.quaternion).invert();
         ring.visible = true;
       }
+    } else if (mode === "risk") {
+      show("liver", colors.liver, 0.15, 2);
+      show("pv", colors.pv, opt.tree === "portal" ? 0.5 : 0.07, 1);
+      show("hv", colors.hv, opt.tree === "hepatic" ? 0.5 : 0.07, 1);
+      for (const key of Object.keys(objects))
+        if (key.startsWith("L")) {
+          show(key, colors.tumor, key === "L" + (focus - 1) ? 1 : 0.26, 2);
+        }
     } else if (mode === "segments") {
       palette.forEach((c, i) =>
         show("S" + (i + 1), c, !focus || i === focus - 1 ? 1 : 0.055),
       );
-    } else if (mode === "plan") {
+    } else if (mode === "plan" || mode === "dual") {
       const travel = T.MathUtils.smoothstep(progress, 0.35, 0.85),
         fade = 1 - T.MathUtils.smoothstep(progress, 0.64, 0.95);
       const dx = removed.some((i) => i > 4) ? -1 : 1;
@@ -230,23 +242,65 @@ export async function createViewer(host, id, mode, signal) {
         if (!hidden.includes(k))
           show(k, c, k === "liver" ? opacity : 1, k === "liver" ? 2 : 0);
     }
+    overlay?.update(opt.spatial);
     render();
   }
+  const receive = (p, y, z) => {
+    pitch = p;
+    yaw = y;
+    zoom = z;
+    resize();
+    draw();
+  };
+  sync?.add(receive);
+  function changed() {
+    if (sync) for (const listener of sync) listener(pitch, yaw, zoom);
+    else {
+      resize();
+      draw();
+    }
+  }
+  let travelPixels = 0;
+  canvas.onpointerup = (e) => {
+    if (!drag || travelPixels > 4 || !active.onPick) return;
+    const rect = canvas.getBoundingClientRect();
+    const ray = new T.Raycaster();
+    ray.setFromCamera(
+      new T.Vector2(
+        ((e.clientX - rect.left) * 2) / rect.width - 1,
+        1 - ((e.clientY - rect.top) * 2) / rect.height,
+      ),
+      camera,
+    );
+    const targets = Object.entries(objects).filter(([key]) =>
+      key.startsWith("L"),
+    );
+    const hit = ray.intersectObjects(
+      targets.map(([, obj]) => obj),
+      false,
+    )[0];
+    if (hit)
+      active.onPick(
+        Number(targets.find(([, obj]) => obj === hit.object)[0].slice(1)),
+      );
+  };
   canvas.onpointerdown = (e) => {
+    travelPixels = 0;
     canvas.setPointerCapture(e.pointerId);
     drag = [e.clientX, e.clientY];
   };
   canvas.onpointermove = (e) => {
     if (!drag) return;
+    travelPixels += Math.hypot(e.clientY - drag[1], e.clientX - drag[0]);
     pitch += (e.clientY - drag[1]) * 0.01;
     yaw += (e.clientX - drag[0]) * 0.01;
     drag = [e.clientX, e.clientY];
-    draw();
+    changed();
   };
   canvas.onlostpointercapture = () => (drag = null);
   const scale = (delta) => {
     zoom = T.MathUtils.clamp(zoom * delta, 0.6, 4);
-    resize();
+    changed();
   };
   canvas.onwheel = (e) => {
     if (hero && !e.ctrlKey) return;
@@ -258,7 +312,7 @@ export async function createViewer(host, id, mode, signal) {
       e.preventDefault();
       yaw += e.key === "ArrowLeft" ? -0.2 : e.key === "ArrowRight" ? 0.2 : 0;
       pitch += e.key === "ArrowUp" ? -0.2 : e.key === "ArrowDown" ? 0.2 : 0;
-      draw();
+      changed();
     }
   };
   host
@@ -268,8 +322,7 @@ export async function createViewer(host, id, mode, signal) {
     pitch = 0.12;
     yaw = -0.35;
     zoom = 1;
-    resize();
-    draw();
+    changed();
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -280,7 +333,9 @@ export async function createViewer(host, id, mode, signal) {
     "abort",
     () => {
       observer.disconnect();
-      for (const m of model.children) {
+      sync?.delete(receive);
+      overlay?.clear();
+      for (const m of Object.values(objects)) {
         m.geometry.dispose();
         m.material.dispose();
       }

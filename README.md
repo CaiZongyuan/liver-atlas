@@ -8,6 +8,10 @@ Learn to turn abdominal CT scans into 3D liver models and check what the reconst
 
 ## Case conference exercise
 
+[Blind challenge](https://caizongyuan.github.io/liver-atlas/#/en/challenge) · [Vessel map](https://caizongyuan.github.io/liver-atlas/#/en/risk) · [Synchronized A/B lab](https://caizongyuan.github.io/liver-atlas/#/en/dual) · [Discussion checklist](https://caizongyuan.github.io/liver-atlas/#/en/review)
+
+Mark potential misses on CT before revealing the reference labels. Trace adjacent veins and compare two segment selections. Bring either selection into the review and track unresolved questions across six topics.
+
 [Review three public cases](https://caizongyuan.github.io/liver-atlas/#/en/review). Select a label to link its CT slice and 3D location. Check overlapping annotations, compare the published remnant with the current simulation, and print a one-page discussion brief. The checklist is local to the open tab and resets on refresh.
 
 ## Try a lesson

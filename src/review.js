@@ -1,3 +1,4 @@
+import { switcher } from "./conference.js";
 import {
   $,
   t,
@@ -68,7 +69,7 @@ const evidence =
 export function reviewPage(id, viewer) {
   const available = Object.keys(cases).filter((k) => cases[k].whole);
   return `<div class="review"><div class="lessonBar"><a href="${link("course")}">${icon("arrow-left")}${t("All chapters", "全部章节")}</a><div class="flex"><select id="case" aria-label="${t("Case", "病例")}">${available.map((k) => `<option value="${k}" ${k === id ? "selected" : ""}>${caseName(k)}</option>`).join("")}</select><button class="solid" id="printReview" disabled>${t("Print brief", "打印讨论单")}</button></div></div>
- <div class="eyebrow">${t("Case conference exercise", "多学科讨论演练")} · ${caseName(id)}</div><h1>${t("Preoperative review", "术前复核")}</h1>
+ ${switcher(id, "review")}<div class="eyebrow">${t("Case conference exercise", "多学科讨论演练")} · ${caseName(id)}</div><h1>${t("Preoperative review", "术前复核")}</h1>
  <p class="review-intro">${t("Select a reference label. Check the axial CT, then compare a segment-based exercise with the published preoperative remnant.", "选择一个参考标签，回看轴位 CT，再比较按肝段模拟的保留区与公开术前勾画。")}</p>
  <div id="reviewLoading" role="status">${t("Loading case…", "正在载入病例…")}</div>
  <div class="review-body" hidden>
@@ -80,7 +81,7 @@ export function reviewPage(id, viewer) {
    </div>
   </div>
   <section class="remnant"><div class="between"><h2>${t("Compare retained regions", "对照保留区")}</h2><label>${t("Simulated removal", "模拟移除")}<select id="reviewPlan"></select></label></div><div id="remnantRows"></div><p id="volumeNote" class="caption"></p></section>
-  <section class="discussion"><div class="between"><h2>${t("Prepare the team discussion", "准备多学科讨论单")}</h2><button id="resetReview">${t("Reset this exercise", "重置此练习")}</button></div><p>${t("Changes stay in this tab until refresh. Changing the scenario resets the discussion statuses.", "练习记录仅保留到页面刷新。切换模拟方案时，讨论状态会重置。")}</p><div id="duties"></div>${evidence()}</section>
+  <section class="discussion"><div class="between"><h2>${t("Prepare the team discussion", "准备多学科讨论单")}</h2><button id="resetReview">${t("Reset this exercise", "重置此练习")}</button></div><p>${t("Changes stay in this tab until refresh. Changing the scenario resets the discussion statuses.", "练习记录仅保留到页面刷新。切换模拟方案时，讨论状态会重置。")}</p><div id="readiness" class="readiness" aria-live="polite"></div><div id="duties"></div>${evidence()}</section>
  </div><div id="reviewPrint"></div></div>`;
 }
 
@@ -100,6 +101,7 @@ export async function mountReview(id, signal) {
     labels = new Uint8Array(marks);
   const { rows, union, plannedUnion } = analyzeLabels(bits, labels, c);
   const initial = rows.findIndex((v) => !v.hit);
+  const linked = Number(location.hash.split("/")[4]) - 1;
   if (!sessions.has(id))
     sessions.set(id, {
       choice: 2,
@@ -108,6 +110,7 @@ export async function mountReview(id, signal) {
       statuses: tasks().map(() => 0),
     });
   const state = sessions.get(id);
+  if (rows[linked]) state.index = linked;
   const options = [...presets],
     names = presetNames();
   const previous = practiceSelections.get(id) ?? presets[2];
@@ -326,7 +329,7 @@ export async function mountReview(id, signal) {
       r = rows[i];
     $("#labelTitle").textContent = t("Label ", "标签 ") + number(i);
     $("#issue").innerHTML =
-      `<b>${t("Overlap with retained regions", "与保留区的交集")}</b><p>${t("Published plan", "公开规划")} ${ml(r.planned)} mL · ${t("Simulation", "模拟")} ${ml(summary.perLabel[i])} mL</p><p>${question(i)}</p>`;
+      `<b>${t("Overlap with retained regions", "与保留区的交集")}</b><p>${t("Published plan", "公开规划")} ${ml(r.planned)} mL · ${t("Simulation", "模拟")} ${ml(summary.perLabel[i])} mL</p><p>${question(i)}</p><a href="${link(`risk/${id}/${i + 1}`)}">${t("Trace nearby veins", "追踪邻近静脉")} ↗</a>`;
   }
   function select(i) {
     state.index = i;
@@ -390,7 +393,42 @@ export async function mountReview(id, signal) {
       )
       .join("");
   }
+  function readiness() {
+    const names = [
+      t("Imaging", "影像"),
+      t("Targets", "病灶"),
+      t("Anatomy", "解剖"),
+      t("Treatment", "治疗历史"),
+      t("Liver function", "肝功能"),
+      t("Team review", "团队讨论"),
+    ];
+    const pending = state.statuses.filter((x) => x === 0).length,
+      missing = state.statuses.filter((x) => x === 1).length;
+    const done = state.statuses.filter((x) => x === 2).length,
+      total = pending + missing + done;
+    const summary = t(
+      `${done} of ${total} applicable topics discussed · ${pending} pending · ${missing} missing data`,
+      `已讨论 ${done} / ${total} 个适用主题 · ${pending} 项待复核 · ${missing} 项需补资料`,
+    );
+    const next = state.statuses
+      .map((s, i) => (s === 1 ? names[i] : null))
+      .filter(Boolean);
+    const remaining = rows
+      .map((_, i) => (state.checked.has(i) ? null : number(i)))
+      .filter(Boolean);
+    $("#readiness").innerHTML =
+      `<div class="check-summary"><b>${summary}</b><span>${state.checked.size} / ${rows.length} ${t("labels viewed", "个标签已查看")}</span></div>` +
+      names
+        .map((name, i) => {
+          const status = state.statuses[i];
+          return `<div class="ready-line ${["pending", "missing", "done", "na"][status]}"><strong>${name}</strong><div class="ready-track"><i style="width:${status === 2 ? 100 : 0}%"></i></div><span>${statuses()[status]}</span></div>`;
+        })
+        .join("") +
+      `<div class="ready-next">${t("Labels to inspect", "待查看标签")} · ${remaining.join(", ") || t("None", "无")}<br>${t("Data requested", "需补资料")} · ${next.join(", ") || t("None marked", "尚未标记")}</div><p class="caption">${t("Only Discussed counts toward progress. Not applicable is excluded. This tracks activity only. Clinical eligibility requires separate assessment.", "只有已讨论计入完成数，不适用项从分母中排除。进度仅反映练习记录，无法判断手术安全性。")}</p>`;
+    return summary;
+  }
   function brief() {
+    const progress = readiness();
     $("#reviewPrint").innerHTML =
       `<h3>${caseName(id)} · ${t("Teaching case conference", "术前讨论演练")}</h3><p>${t("Simulated removal", "模拟移除")} ${names[state.choice]} · ${options[state.choice].map((x) => "S" + x).join(", ")} · ${t("Teaching use only", "仅供教学")}</p>` +
       table(
@@ -411,7 +449,7 @@ export async function mountReview(id, signal) {
           flag(i),
         ]),
       ) +
-      `<p>${$("#union").textContent} ${t("✓ means viewed. The last two volumes are in mL.", "✓ 表示已查看。两列交集体积均为 mL。")}</p><h3>${t("Discussion status", "讨论状态")}</h3>` +
+      `<p>${$("#union").textContent} ${t("✓ means viewed. The last two volumes are in mL.", "✓ 表示已查看。两列交集体积均为 mL。")}</p><h3>${t("Discussion status", "讨论状态")}</h3><p>${progress}</p>` +
       tasks()
         .map((v, i) => `<p>［${statuses()[state.statuses[i]]}］ ${v}</p>`)
         .join("") +

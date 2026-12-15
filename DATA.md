@@ -25,6 +25,13 @@ The review prompts draw on [Chinese CRLM guidelines, 2025 edition](https://doi.o
 
 ## Formats
 
+Run `python scripts/spatial.py` with NumPy, SciPy and scikit-image to regenerate the three spatial exercises. `npm run check` verifies label membership, distances, adjacent skeleton points, prediction gaps and segment faces.
+
+- Challenge marks are locked before reference review. A mark within 3 mm of a labeled voxel center counts toward localization of a zero-coverage label. The tolerance is a teaching convention. Each label is checked for shared voxels, zero AI coverage and overlap with the simulated remnant.
+- The vessel map uses veins inside the reference liver. Distances can differ from those in the full-tree lesson. Spatial JSON stores nearest pairs, anchors and paths in KJI order. In the 26-neighbor Lee skeleton, the widest sampled point in the anchor component serves as a geometric root. Follow its shortest-path tree to the anchor and then the longest descendant extension. Red points lie outside the combined AI prediction. Animation illustrates geometry only.
+- `-bands.bits` stores a compressed byte per voxel in each padded label box. Values 0–10 denote the first inclusive millimeter band, 11 denotes outside. `-faces.bits` stores six little-endian uint16 values per face, containing two segment IDs, shared vessel bits and doubled KJI coordinates. Several contact faces can belong to one branch.
+- Only topics marked discussed count towards completion. Topics marked inapplicable leave the denominator. Clinical eligibility requires independent evaluation.
+
 - `caseNN.mask` contains gzip-compressed little-endian unsigned 16-bit voxels in slice-row-column order. The lowest eight bits represent reference liver, portal, hepatic, tumor, planned remnant, predicted tumor, predicted vessels and raw predicted liver. Bits 8–11 encode the adjusted segment and bits 12–15 the original segment. `cases.json` supplies array dimensions and spacing in the same order.
 - `*.mesh` contains a gzip stream of records. Each consists of an eight-byte space-padded ASCII name, little-endian uint32 vertex and index counts, signed int16 XYZ triples and uint16 triangle indices.
 - `curves.json` contains selected historical scalar training traces from released fold 0 checkpoints. Activation maps use each layer's central slice, mean absolute channel response and independent percentile scaling. The output map is a single patch prediction.

@@ -1,3 +1,7 @@
+import { labPage, stations } from "./conference.js";
+import { challenge } from "./challenge.js";
+import { riskMap } from "./risk.js";
+import { dual } from "./dual.js";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -85,7 +89,9 @@ function index() {
     )
     .join(
       "",
-    )}</div><a class="review-link" href="${link("review")}"><span><b>${t("Case conference exercise", "多学科讨论演练")}</b>${t("Review overlapping labels and the planned remnant. Print a one-page brief.", "复核标签重叠、保留区交集，打印一页术前讨论单。")}</span>${icon("arrow-right")}</a></section>`;
+    )}</div><a class="review-link" href="${link("review")}"><span><b>${t("Case conference exercise", "多学科讨论演练")}</b>${t("Review overlapping labels and the planned remnant. Print a one-page brief.", "复核标签重叠、保留区交集，打印一页术前讨论单。")}</span>${icon("arrow-right")}</a><div class="station-links">${stations()
+    .map(([key, title]) => `<a href="${link(key)}">${title} ↗</a>`)
+    .join("")}</div></section>`;
 }
 function home() {
   return `<div class="hero"><div class="lead"><div class="eyebrow"><i></i>${t("An interactive imaging course", "交互式医学影像课程")}</div><h1>${t("From CT scans to<br><em>3D liver models</em>", "从 CT 切片到<br><em>肝脏三维重建</em>")}</h1><p>${t("Learn to use 3D Slicer and TotalSegmentator to find lesions, reconstruct anatomy, and check your results against expert labels.", "用 3D Slicer 和 TotalSegmentator 识别病灶，重建肝脏与血管，并与专家标注逐层对照。")}</p><div class="flex"><a class="solid" href="${link("slicer")}">${t("Start learning", "开始学习")} ${icon("arrow-right")}</a><a class="secondary" href="${link("course")}">${t("View chapters", "浏览章节")} ${icon("chevron-down")}</a></div></div><div class="specimen">${viewer()}<div class="organ-buttons"></div></div></div>${index()}`;
@@ -123,15 +129,18 @@ async function render() {
     (["veins", "lesions"].includes(slug) || cases[selected].whole)
       ? selected
       : "case01";
+  const station = stations().find(([k]) => k === slug && k !== "review");
   document.documentElement.lang = t("en", "zh-CN");
   document.title =
     "Liver Atlas · " +
-    (slug === "review"
-      ? t("Case review", "术前复核")
-      : course()[idx]?.[1] || t("From CT to 3D", "从 CT 到三维重建"));
+    (station
+      ? station[1]
+      : slug === "review"
+        ? t("Case review", "术前复核")
+        : course()[idx]?.[1] || t("From CT to 3D", "从 CT 到三维重建"));
   $("#app").innerHTML =
     header(slug) +
-    `<main class="wrap">${slug === "review" ? reviewPage(id, viewer) : idx >= 0 ? lesson(slug, idx, id) : slug === "sources" ? references() : home()}</main><footer class="wrap"><span>${t("For education only. Measurements are illustrative.", "仅供教学，测量结果用于演示。")}</span><a href="${link("sources")}">${t("Data & credits", "数据与署名")}</a><a href="${repo}/blob/main/LICENSE">MIT ${icon("arrow-up-right")}</a></footer>`;
+    `<main class="wrap">${station ? labPage(id, slug) : slug === "review" ? reviewPage(id, viewer) : idx >= 0 ? lesson(slug, idx, id) : slug === "sources" ? references() : home()}</main><footer class="wrap"><span>${t("For education only. Measurements are illustrative.", "仅供教学，测量结果用于演示。")}</span><a href="${link("sources")}">${t("Data & credits", "数据与署名")}</a><a href="${repo}/blob/main/LICENSE">MIT ${icon("arrow-up-right")}</a></footer>`;
   createIcons({ icons });
   window.scrollTo(0, 0);
   if (slug === "course") $("#course").scrollIntoView();
@@ -153,6 +162,12 @@ async function render() {
     $("#case").onchange = (e) =>
       (location.hash = link(`${slug}/${e.target.value}`));
   if ($("#csv")) $("#csv").onclick = download;
+  if (slug === "challenge") return challenge(id, signal);
+  if (slug === "risk" || slug === "dual") {
+    await (slug === "risk" ? riskMap : dual)(id, viewer, signal);
+    if (!signal.aborted) createIcons({ icons });
+    return;
+  }
   if (slug === "review") return mountReview(id, signal);
   const c = cases[id];
   let draw;
@@ -174,7 +189,8 @@ async function render() {
 function start() {
   render().catch((err) => {
     console.error(err);
-    const panel = $("#reviewLoading") || $("#lab") || $(".specimen");
+    const panel =
+      $("#exercise") || $("#reviewLoading") || $("#lab") || $(".specimen");
     if (panel)
       panel.textContent = t(
         "Could not load the case. Refresh to retry.",

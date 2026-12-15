@@ -56,6 +56,7 @@ for (const [id, c] of Object.entries(cases)) {
     assert.equal(labels.length, tags.length);
     for (let j = 0; j < tags.length; j++)
       assert.equal(!!labels[j], !!(tags[j] & 8));
+    checkSpatial(id, c, tags, labels);
     const result = analyzeLabels(tags, labels, c);
     assert.equal(result.union, c.target);
     result.rows.forEach((row, i) => {
@@ -75,5 +76,58 @@ for (const [id, c] of Object.entries(cases)) {
   assert(Math.abs((2 * hit) / (truth + ai) - c.veins.base.dice) < 1e-6, id);
 }
 console.log(
-  "Verified WebP metadata, triangle indices, volumes and venous Dice for ten cases.",
+  "Verified ten case volumes and meshes, plus three spatial case labs.",
 );
+function checkSpatial(id, c, tags, labels) {
+  const read = (suffix) => readFileSync(folder + id + suffix);
+  const spatial = JSON.parse(read("-spatial.json"));
+  const bands = gunzipSync(read("-bands.bits"));
+  const faces = gunzipSync(read("-faces.bits"));
+  const [depth, h, w] = c.shape;
+  function index([k, j, i]) {
+    assert(k >= 0 && k < depth && j >= 0 && j < h && i >= 0 && i < w);
+    return (k * h + j) * w + i;
+  }
+  const distance = (a, b) =>
+    Math.hypot(...a.map((x, j) => (x - b[j]) * c.sp[j]));
+  for (const [name, bit] of [
+    ["portal", 2],
+    ["hepatic", 4],
+  ]) {
+    const routes = spatial[name].routes;
+    assert.equal(routes.length, c.lesions.length);
+    routes.forEach((r, i) => {
+      assert(labels[index(r.target)] & (1 << i));
+      assert(tags[index(r.vessel)] & bit);
+      assert(Math.abs(distance(r.target, r.vessel) - r.mm) < 0.0001);
+      assert(r.anchor >= 0 && r.anchor < r.path.length);
+      let mm = 0;
+      r.path.forEach((pt, k) => {
+        const tag = tags[index(pt)];
+        assert(tag & bit);
+        assert.equal(r.missing[k], Number(!(tag & 64)));
+        if (k) {
+          assert(pt.every((v, d) => Math.abs(v - r.path[k - 1][d]) <= 1));
+          mm += distance(pt, r.path[k - 1]);
+        }
+      });
+      assert(Math.abs(mm - r.length) < 0.006);
+      const { start, shape, offset } = spatial.regions[i];
+      const [z, y, x] = r.target.map((v, d) => v - start[d]);
+      assert.equal(bands[offset + (z * shape[1] + y) * shape[2] + x], 0);
+      assert(offset + shape[0] * shape[1] * shape[2] <= bands.length);
+    });
+  }
+  assert.equal(faces.length % 12, 0);
+  for (let i = 0; i < faces.length; i += 12) {
+    const [a, b, mask, z, y, x] = Array.from({ length: 6 }, (_, j) =>
+      faces.readUInt16LE(i + j * 2),
+    );
+    const lo = index([z >> 1, y >> 1, x >> 1]);
+    const hi = index([(z + 1) >> 1, (y + 1) >> 1, (x + 1) >> 1]);
+    assert(a !== b && a !== 0 && b !== 0);
+    assert.equal((tags[lo] >> 8) & 15, a);
+    assert.equal((tags[hi] >> 8) & 15, b);
+    assert.equal(tags[lo] & tags[hi] & 6, mask);
+  }
+}

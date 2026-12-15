@@ -8,6 +8,10 @@
 
 ## 术前复核练习
 
+[病例挑战](https://caizongyuan.github.io/liver-atlas/#/zh/challenge) · [血管风险地图](https://caizongyuan.github.io/liver-atlas/#/zh/risk) · [双方案推演](https://caizongyuan.github.io/liver-atlas/#/zh/dual) · [准备完整性](https://caizongyuan.github.io/liver-atlas/#/zh/review)
+
+先在 CT 上标记疑点，再锁定标记并逐标签核查。沿血管骨架追踪目标附近的分支，同步比较两种肝段组合，并把其中一个方案带入六项术前讨论。
+
 [进入三例多学科讨论演练](https://caizongyuan.github.io/liver-atlas/#/zh/review)。点选标签，联动 CT 切片与三维定位。核对重叠标注，比较公开术前保留区和当前模拟，打印一页讨论单。练习记录随页面刷新清空。
 
 ## 八个交互章节

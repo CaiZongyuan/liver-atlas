@@ -1,0 +1,423 @@
+.conference {
+  padding: 0 0 48px;
+}
+.conference .lessonBar {
+  margin-bottom: 18px;
+}
+.station-links {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 5px 0 15px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.station-links a {
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.station-links a:hover {
+  background: #eeeae0;
+}
+.station-links [aria-current] {
+  background: var(--ink);
+  color: white;
+}
+.conference h1 {
+  font-size: clamp(39px, 4vw, 63px);
+}
+.conference h3 {
+  font-size: 19px;
+  margin: 10px 0;
+}
+.conference p {
+  margin: 12px 0;
+  color: #58544d;
+}
+.conference small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.practice-grid,
+.twoplans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 18px 0;
+}
+.panel {
+  padding: 17px 20px;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+}
+.panel > .between {
+  margin: 0 0 12px;
+}
+.slice-controls,
+.transport {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 13px 0;
+}
+.slice-controls output,
+.transport output {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.slice-controls button {
+  padding: 5px 10px;
+}
+.challenge-matrix {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  font-size: 14px;
+  margin: 14px 0;
+}
+.challenge-matrix b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.challenge-matrix label {
+  justify-content: center;
+  background: #f6f3eb;
+  border-radius: 5px;
+  height: 39px;
+  cursor: pointer;
+}
+.challenge-matrix input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.challenge-matrix .wrong {
+  color: #993d23;
+  background: #fbe6da;
+}
+.challenge-matrix .correct {
+  color: #187561;
+}
+.score,
+.method,
+#planDelta {
+  background: #eeebe3;
+  padding: 15px 19px;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+.score p {
+  font-size: 14px;
+  margin: 6px 0;
+}
+.method {
+  margin-top: 22px;
+}
+.method a {
+  color: var(--clay);
+}
+#restart {
+  margin-left: 9px;
+}
+#pins .between {
+  padding: 6px 0;
+}
+.risk-tools {
+  margin: 17px 0;
+}
+.segment-buttons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  margin: 9px 0;
+}
+.segment-buttons button {
+  padding: 6px 2px;
+}
+.twoplans .measure {
+  margin: 8px 0;
+}
+.twoplans .apply {
+  margin-top: 12px;
+}
+.conference .scene,
+.conference .ct {
+  height: clamp(290px, 37vh, 480px);
+}
+.conference .scene:not(.loaded) canvas {
+  background: none;
+}
+.conference .keys {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.conference .keys .key {
+  font-size: 13px;
+}
+.readiness {
+  margin: 20px 0;
+}
+.ready-line {
+  display: grid;
+  grid-template-columns: minmax(112px, 1fr) 3fr minmax(140px, 1fr);
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.ready-line meter {
+  width: 100%;
+  height: 19px;
+}
+.ready-track {
+  background: #e9e5dc;
+  border-radius: 4px;
+  height: 11px;
+}
+.ready-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #538373;
+}
+.ready-line.missing .ready-track i {
+  background: #c2703e;
+}
+.ready-line.missing span {
+  color: #954523;
+}
+.ready-line.pending .ready-track i {
+  background: #998664;
+}
+.ready-line.pending span {
+  color: #75664c;
+}
+.readiness strong {
+  font-weight: 550;
+}
+.check-summary {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+.ready-next {
+  background: #f3e9da;
+  border-left: 3px solid #b96742;
+  padding: 12px 16px;
+  margin: 13px 0;
+}
+.review .review-question a {
+  color: var(--clay);
+  text-decoration: underline;
+}
+.practice-grid .panel select {
+  max-width: 100%;
+}
+@media (max-width: 870px) {
+  .practice-grid {
+    grid-template-columns: 100%;
+  }
+  .twoplans {
+    gap: 8px;
+  }
+  .panel {
+    padding: 11px;
+  }
+  .twoplans .measure {
+    grid-template-columns: 1fr;
+  }
+  .twoplans .measure div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .twoplans .measure b {
+    font-size: 17px;
+  }
+  .twoplans select {
+    max-width: 100%;
+  }
+  .twoplans .between {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .twoplans .scene {
+    height: 200px;
+  }
+  .twoplans button {
+    font-size: 12px;
+  }
+  .twoplans .zoom {
+    bottom: 4px;
+    right: 3px;
+  }
+  .twoplans .zoom button {
+    padding: 4px;
+  }
+  .twoplans .rotate {
+    display: none;
+  }
+  .segment-buttons {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ready-line {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ready-line .ready-track {
+    grid-row: 2;
+    grid-column: 1/3;
+  }
+  .ready-line span {
+    text-align: right;
+  }
+  .station-links a {
+    font-size: 13px;
+    padding: 7px 8px;
+  }
+  .station-links {
+    gap: 3px;
+  }
+  .challenge-matrix {
+    font-size: 12px;
+  }
+  .challenge-matrix b {
+    font-size: 12px;
+  }
+  .conference .risk-tools label {
+    width: 100%;
+  }
+  .conference .risk-tools button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .conference .measure b {
+    font-size: 18px;
+  }
+  .twoplans .panel {
+    padding: 8px;
+  }
+  .conference h3 {
+    font-size: 17px;
+  }
+  .twoplans .apply {
+    padding: 7px;
+  }
+  .conference .ct {
+    height: 310px;
+  }
+}
+@media print {
+  .station-links {
+    display: none;
+  }
+  #reviewPrint p {
+    margin: 4px 0;
+  }
+  #reviewPrint {
+    font-size: 9pt;
+  }
+  .review .remnant {
+    margin: 6px 0;
+  }
+}
+.conference .risk-tools,
+.conference .panel .between {
+  flex-wrap: wrap;
+}
+.conference .risk-tools button {
+  white-space: nowrap;
+}
+.conference .risk-tools output {
+  min-width: 54px;
+}
+.conference .segment-buttons button[aria-pressed="true"] {
+  background: #b35437;
+  color: #fff;
+  border-color: #b35437;
+}
+.conference .segment-buttons button {
+  min-height: 37px;
+}
+.conference .keys .key {
+  margin-right: 10px;
+}
+.ready-line.na .ready-track {
+  opacity: 0.25;
+}
+.ready-line.pending .ready-track {
+  background: repeating-linear-gradient(
+    135deg,
+    #e5dfd3 0 5px,
+    #f7f5f1 5px 10px
+  );
+}
+.ready-line.missing .ready-track {
+  background: repeating-linear-gradient(
+    135deg,
+    #e8b28f 0 5px,
+    #fcf0e4 5px 10px
+  );
+}
+@media (max-width: 870px) {
+  .conference .risk-tools {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .conference .risk-tools .flex {
+    gap: 5px;
+  }
+  .conference .risk-tools .flex button {
+    flex: 1;
+  }
+  .conference .panel .between select {
+    max-width: 100%;
+  }
+  .conference .risk-tools label {
+    justify-content: space-between;
+  }
+  .conference .risk-tools input {
+    min-width: 0;
+  }
+  .conference .keys .key {
+    white-space: normal;
+  }
+  .station-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .station-links a {
+    justify-content: center;
+    text-align: center;
+  }
+  .conference .panel .flex {
+    gap: 5px;
+  }
+  .twoplans .panel {
+    min-width: 0;
+  }
+  .twoplans .panel select {
+    width: 100%;
+    padding: 5px 2px;
+    font-size: 13px;
+  }
+  .twoplans .zoom {
+    bottom: 5px;
+  }
+  .twoplans .panel h3 {
+    margin-bottom: 2px;
+  }
+  .twoplans .scene {
+    height: 180px;
+  }
+}
