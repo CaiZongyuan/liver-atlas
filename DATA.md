@@ -17,6 +17,12 @@ Ten public cases have local sequential labels. The site uses cropped image array
 5. For veins, restrict both masks to the reference liver. Portal and hepatic coverage use separate reference denominators against the same combined prediction. Extract Lee skeletons. Calculate clDice as the harmonic mean of the two centerline-in-mask fractions. Estimate local radius by distance to background on the native grid. Use the mean of eligible case-level fractions. HD95 uses the larger of the two directional 95th percentiles on six-neighbor boundaries.
 6. For the assisted split, use up to one or three reference-guided seeds per tree with a 15 mm minimum within-class separation. Propagate over 26-connected predicted voxels with physical edge lengths. Unreachable and equidistant points are left unlabeled. Threshold growth is a separate experiment restricted to 3 mm from baseline predictions.
 
+## Case conference exercise
+
+Cases 01–03 preserve the individual tumor SEG labels in `caseNN-labels.bits`. Each byte stores one bit per original label on the same cropped grid as the paired mask. `caseNN-labels.mesh` stores the corresponding individual meshes. Label identifiers can overlap or be nested. The exercise computes intersection with the published preoperative remnant from the union of labels. Simulation totals use the union inside the reference liver. A preoperative intersection cannot establish residual disease after treatment.
+
+The review prompts draw on [Chinese CRLM guidelines, 2025 edition](https://doi.org/10.1007/s44272-026-00062-6), the [European consensus on synchronous disease](https://doi.org/10.1093/bjs/znad124), [Innsbruck consensus](https://doi.org/10.1093/bjs/znad233) and [ERAS liver surgery recommendations](https://pmc.ncbi.nlm.nih.gov/articles/PMC9726826/). The exercise and review states are teaching aids.
+
 ## Formats
 
 - `caseNN.mask` contains gzip-compressed little-endian unsigned 16-bit voxels in slice-row-column order. The lowest eight bits represent reference liver, portal, hepatic, tumor, planned remnant, predicted tumor, predicted vessels and raw predicted liver. Bits 8–11 encode the adjusted segment and bits 12–15 the original segment. `cases.json` supplies array dimensions and spacing in the same order.

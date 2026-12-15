@@ -6,6 +6,10 @@ Learn to turn abdominal CT scans into 3D liver models and check what the reconst
 
 [![Explore the liver, portal vein, hepatic veins and lesions](public/data/cover.webp)](https://caizongyuan.github.io/liver-atlas/#/en/reconstruct)
 
+## Case conference exercise
+
+[Review three public cases](https://caizongyuan.github.io/liver-atlas/#/en/review). Select a label to link its CT slice and 3D location. Check overlapping annotations, compare the published remnant with the current simulation, and print a one-page discussion brief. The checklist is local to the open tab and resets on refresh.
+
 ## Try a lesson
 
 | Topic | Exercise |

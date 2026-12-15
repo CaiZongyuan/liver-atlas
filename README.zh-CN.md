@@ -6,6 +6,10 @@
 
 [![三维肝脏、门静脉、肝静脉及病灶](public/data/cover.webp)](https://caizongyuan.github.io/liver-atlas/#/zh/reconstruct)
 
+## 术前复核练习
+
+[进入三例多学科讨论演练](https://caizongyuan.github.io/liver-atlas/#/zh/review)。点选标签，联动 CT 切片与三维定位。核对重叠标注，比较公开术前保留区和当前模拟，打印一页讨论单。练习记录随页面刷新清空。
+
 ## 八个交互章节
 
 | 章节 | 练习 |

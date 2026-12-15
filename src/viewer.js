@@ -34,7 +34,9 @@ export async function createViewer(host, id, mode, signal) {
   const hero = mode === "home";
   const canvas = host.querySelector("canvas");
   const bundles = [mode === "veins" ? id + "-veins" : id];
-  if (["segments", "plan"].includes(mode)) bundles.push(id + "-parts");
+  if (mode === "review") bundles.push(id + "-labels");
+  if (["segments", "plan", "review"].includes(mode))
+    bundles.push(id + "-parts");
   if (mode === "compare" || mode === "plan") bundles.push(id + "-error");
   const payloads = await Promise.all(bundles.map((x) => inflate(x + ".mesh")));
   if (signal.aborted) return;
@@ -91,6 +93,20 @@ export async function createViewer(host, id, mode, signal) {
     size = bounds.getSize(new T.Vector3());
   for (const obj of Object.values(objects))
     obj.geometry.translate(-center.x, -center.y, -center.z);
+  if (mode === "review") {
+    const ring = new T.Mesh(
+      new T.RingGeometry(1, 1.1, 48),
+      new T.MeshBasicMaterial({
+        color: 0xac4022,
+        depthTest: false,
+        transparent: true,
+        side: T.DoubleSide,
+      }),
+    );
+    ring.renderOrder = 5;
+    objects.cursor = ring;
+    model.add(ring);
+  }
   let pitch = 0.12,
     yaw = -0.35,
     zoom = 1,
@@ -145,7 +161,27 @@ export async function createViewer(host, id, mode, signal) {
       0,
       "YXZ",
     );
-    if (mode === "segments") {
+    if (mode === "review") {
+      if (layer === "plan") {
+        for (let i = 1; i <= 8; i++)
+          if (!removed.includes(i)) show("S" + i, colors.hit, 0.33, 1);
+      } else {
+        show("liver", colors.liver, 0.21, 2);
+        show("pv", colors.pv, 0.54, 1);
+        show("hv", colors.hv, 0.54, 1);
+      }
+      if (focus) {
+        const target = show("L" + (focus - 1), "#ffb50b", 1, 3);
+        target.material.emissive.setHex(0x633400);
+        target.geometry.computeBoundingSphere();
+        const bounds = target.geometry.boundingSphere;
+        const ring = objects.cursor;
+        ring.position.copy(bounds.center);
+        ring.scale.setScalar(Math.max(10, bounds.radius + 3));
+        ring.quaternion.copy(model.quaternion).invert();
+        ring.visible = true;
+      }
+    } else if (mode === "segments") {
       palette.forEach((c, i) =>
         show("S" + (i + 1), c, !focus || i === focus - 1 ? 1 : 0.055),
       );

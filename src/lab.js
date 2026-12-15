@@ -10,6 +10,7 @@ import {
   sum,
   choose,
   fetchData,
+  practiceSelections,
   presets,
   presetNames,
   mean,
@@ -95,8 +96,8 @@ export function segments(host, draw, c) {
       }),
   );
 }
-export function plan(host, draw, c, signal) {
-  let removed = presets[2],
+export function plan(host, draw, c, signal, id) {
+  let removed = practiceSelections.get(id) ?? presets[2],
     progress = 0,
     playing = false,
     start,
@@ -129,6 +130,10 @@ export function plan(host, draw, c, signal) {
     stop();
     progress = 0;
     removed = ids;
+    practiceSelections.set(
+      id,
+      [...ids].sort((a, b) => a - b),
+    );
     render();
     const keep = (a) => sum(a.filter((_, i) => !ids.includes(i + 1)));
     const l = keep(c.counts),
@@ -153,7 +158,7 @@ export function plan(host, draw, c, signal) {
           t("Excluding lesions", "扣瘤后比例"),
         ],
       ]) +
-      `<p class="caption">${t("Reference remnant", "参考保留区")} ${ml(c.rem)} mL · ${t("Lesions with residual overlap", "有残留的病灶数")} ${c.lesions.filter((l) => keep(l.parts) > 0).length}/${c.lesions.length}</p>`;
+      `<p class="caption">${t("Reference remnant", "参考保留区")} ${ml(c.rem)} mL · ${t("Overlapping reference labels", "与保留区相交的标签数")} ${c.lesions.filter((l) => keep(l.parts) > 0).length}/${c.lesions.length}</p>`;
   }
   host
     .querySelectorAll("#presets button")
@@ -316,7 +321,7 @@ export async function scan(host, id, c, mode, signal, draw) {
       $("#quant").innerHTML +=
         table(
           [
-            t("Lesion", "病灶"),
+            t("Label", "标签"),
             "mL",
             t("Coverage", "覆盖率"),
             t("Portal¹", "门静脉¹"),
@@ -329,7 +334,7 @@ export async function scan(host, id, c, mode, signal, draw) {
             ...v.dist.map((n) => n.toFixed(1)),
           ]),
         ) +
-        `<p class="caption">${t("¹ Nearest reference voxel centers, mm. A distance alone cannot establish invasion.", "¹ 最近参考体素中心距，单位毫米。距离本身无法判断侵犯。")}</p>`;
+        `<p class="caption">${t("Reference labels may overlap. ¹ Nearest reference voxel centers, mm. A distance alone cannot establish invasion.", "参考标签可能重叠。¹ 最近参考体素中心距，单位毫米。距离本身无法判断侵犯。")}</p>`;
       $("#quant")
         .querySelectorAll("tbody tr")
         .forEach(

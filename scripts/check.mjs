@@ -1,12 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { analyzeLabels, volumes } from "../src/review-data.js";
 import assert from "node:assert/strict";
 const folder = "public/data/";
 const cases = JSON.parse(readFileSync(folder + "cases.json"));
 assert.equal(Object.keys(cases).length, 10);
 for (const name of readdirSync(folder)) {
   const src = readFileSync(folder + name);
-  assert.match(name, /\.(webp|json|mask|mesh)$/);
+  assert.match(name, /\.(webp|json|mask|mesh|bits)$/);
   if (name.endsWith(".webp")) {
     assert.equal(src.toString("ascii", 8, 12), "WEBP");
     for (let i = 12; i < src.length - 7;) {
@@ -48,6 +49,26 @@ for (const [id, c] of Object.entries(cases)) {
     if (v & 64) ai++;
     if (v & 6 && v & 64) hit++;
     if (c.counts && v & 1) counts[((v >> 8) & 15) - 1]++;
+  }
+  if (c.counts) {
+    const labels = gunzipSync(readFileSync(folder + id + "-labels.bits"));
+    const tags = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
+    assert.equal(labels.length, tags.length);
+    for (let j = 0; j < tags.length; j++)
+      assert.equal(!!labels[j], !!(tags[j] & 8));
+    const result = analyzeLabels(tags, labels, c);
+    assert.equal(result.union, c.target);
+    result.rows.forEach((row, i) => {
+      assert.equal(row.n, c.lesions[i].n);
+      assert.equal(row.hit, c.lesions[i].hit);
+    });
+    if (id === "case01") {
+      assert.equal(result.rows[0].overlaps[0].fraction, 1);
+      assert.equal(result.rows[3].overlaps[0].n, 255);
+      assert.equal(result.rows[2].hit, 0);
+      assert.equal(result.plannedUnion, 1206);
+      assert.equal(volumes(c, [5, 6, 7, 8]).tumor, 1206);
+    }
   }
   assert.equal(liver, c.liver);
   if (c.counts) assert.deepEqual(counts, c.counts);

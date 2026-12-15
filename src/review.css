@@ -1,0 +1,375 @@
+.review {
+  padding-bottom: 52px;
+}
+.review-body[hidden],
+#reviewPrint {
+  display: none;
+}
+.review .lessonBar {
+  margin-bottom: 20px;
+}
+.review h1 {
+  font-size: clamp(43px, 4.4vw, 68px);
+  margin: 6px 0 12px;
+}
+.review-intro {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(225px, 0.29fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.review .queue,
+.review-panel {
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+.review h3 {
+  font-size: 18px;
+}
+.review .queue small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#reviewList {
+  margin: 12px 0;
+  display: grid;
+  gap: 5px;
+}
+#reviewList button {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px 10px;
+  width: 100%;
+  gap: 13px;
+  font-size: 13px;
+}
+#reviewList small {
+  display: block;
+}
+#reviewList b {
+  font: 500 14px var(--mono);
+  min-width: 31px;
+}
+#reviewList button[aria-pressed="true"] small {
+  color: inherit;
+}
+.review-views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+.review-views > div {
+  min-width: 0;
+}
+.review-views .scene,
+.review-views .ct {
+  height: clamp(260px, 35vh, 424px);
+}
+.review-views small {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+  margin-top: 10px;
+}
+.review-views .rotate {
+  font-size: 10px;
+  left: 8px;
+}
+.review-panel .flex {
+  gap: 5px;
+}
+.review-panel button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.review-panel .zoom button {
+  padding: 5px;
+}
+#reviewLegend {
+  gap: 8px 15px;
+  margin-top: 8px;
+}
+#reviewLegend small {
+  color: var(--muted);
+}
+#sliceLine {
+  margin-top: 8px;
+  font-size: 13px;
+}
+#sliceLine input {
+  flex: 1;
+}
+.review-question {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #f6f1e9;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+#issue {
+  flex: 1;
+}
+#issue p {
+  margin-top: 4px;
+}
+#mark {
+  background: white;
+}
+.review section {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  margin: 28px 0;
+}
+.review h2 {
+  font-size: 34px;
+}
+.review label {
+  font-size: 14px;
+}
+#remnantRows > div {
+  display: grid;
+  grid-template-columns: 170px 1fr 180px 180px;
+  align-items: center;
+  gap: 15px;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.length {
+  height: 13px;
+  background: #ebe7df;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.length i {
+  display: block;
+  background: #557e79;
+  height: 100%;
+}
+#remnantRows > div + div i {
+  background: var(--clay);
+}
+.discussion > p {
+  color: var(--muted);
+  margin: 10px 0 20px;
+}
+#duties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 32px;
+}
+#duties label {
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.evidence {
+  margin-top: 22px;
+}
+.evidence summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.evidence p {
+  margin: 13px 0;
+}
+.evidence a {
+  color: var(--clay);
+  text-decoration: underline;
+}
+.review-link {
+  background: #f1ede5;
+  display: flex;
+  padding: 24px 26px;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 12px;
+  margin-top: 36px;
+}
+.review-link b {
+  display: block;
+  font-size: 19px;
+}
+.review-link svg {
+  width: 25px;
+  height: 25px;
+}
+.review-link span {
+  font-size: 15px;
+}
+#reviewLoading {
+  padding: 40px 0;
+}
+#reviewLoading:empty {
+  display: none;
+}
+@media (max-width: 1060px) {
+  .review-views .scene,
+  .review-views .ct {
+    height: 260px;
+  }
+  .review-views .rotate {
+    display: none;
+  }
+  .review-panel .between {
+    flex-wrap: wrap;
+  }
+  #remnantRows > div {
+    grid-template-columns: 150px 1fr 155px 165px;
+    gap: 8px;
+  }
+}
+@media (max-width: 870px) {
+  .review-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .review .queue,
+  .review-panel {
+    width: 100%;
+    padding: 12px;
+  }
+  #reviewList {
+    display: flex;
+    overflow-x: auto;
+  }
+  #reviewList button {
+    width: auto;
+    min-width: 154px;
+    gap: 4px;
+    align-items: flex-start;
+  }
+  #reviewList b {
+    min-width: 24px;
+  }
+  #reviewList button span {
+    white-space: nowrap;
+  }
+  #reviewList button span small {
+    white-space: normal;
+  }
+  .review-views .ct,
+  .review-views .scene {
+    height: clamp(146px, 40vw, 290px);
+  }
+  .review-views {
+    gap: 6px;
+  }
+  .review-views .zoom {
+    right: 2px;
+    bottom: 3px;
+  }
+  .review-views .zoom svg {
+    width: 13px;
+    height: 13px;
+  }
+  #sliceLine input {
+    flex-basis: 100%;
+  }
+  #sliceLine {
+    justify-content: space-between;
+  }
+  .review .between {
+    flex-wrap: wrap;
+  }
+  .review .lessonBar {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .review .lessonBar select {
+    max-width: 115px;
+  }
+  #duties {
+    grid-template-columns: 1fr;
+  }
+  #remnantRows > div {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+  .review-question {
+    flex-direction: column;
+  }
+  #nav.open {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .review-link {
+    padding: 15px;
+  }
+  .review .lessonBar button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+}
+@media print {
+  body:has(.review) {
+    background: white;
+    color: black;
+    font: 10pt/1.45 sans-serif;
+  }
+  body:has(.review) header,
+  body:has(.review) footer,
+  .review .lessonBar,
+  .review .review-grid,
+  .review .discussion,
+  .review .review-intro,
+  .review .remnant label {
+    display: none;
+  }
+  body:has(.review) .wrap {
+    width: 100%;
+  }
+  #reviewPrint {
+    display: block;
+  }
+  .review h1 {
+    font-size: 23pt;
+  }
+  .review h2,
+  .review h3 {
+    font-size: 13pt;
+  }
+  .review section {
+    margin: 10px 0;
+    padding: 8px 0;
+  }
+  .review .length {
+    display: none;
+  }
+  #remnantRows > div {
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 9pt;
+    margin: 7px 0;
+  }
+  .review {
+    padding: 0;
+  }
+  .review .scroll {
+    overflow: visible;
+  }
+  #reviewPrint table {
+    font-size: 8pt;
+    white-space: normal;
+  }
+  #reviewPrint th,
+  #reviewPrint td {
+    padding: 5px 3px;
+  }
+  #reviewPrint p {
+    margin: 6px 0;
+  }
+  #reviewPrint h3 {
+    margin-top: 13px;
+  }
+}

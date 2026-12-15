@@ -65,6 +65,7 @@ export const presetNames = () => [
   t("Right lobe", "右半肝"),
   t("Right posterior", "右后区"),
 ];
+export const practiceSelections = new Map();
 export const presets = [
   [2, 3],
   [2, 3, 4],
