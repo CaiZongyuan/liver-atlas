@@ -164,7 +164,15 @@ async function render() {
   if ($("#csv")) $("#csv").onclick = download;
   if (slug === "challenge") return challenge(id, signal);
   if (slug === "risk" || slug === "dual") {
-    await (slug === "risk" ? riskMap : dual)(id, viewer, signal);
+    const panel = $("#exercise");
+    panel.inert = true;
+    panel.setAttribute("aria-busy", "true");
+    try {
+      await (slug === "risk" ? riskMap : dual)(id, viewer, signal);
+    } finally {
+      panel.inert = false;
+      panel.removeAttribute("aria-busy");
+    }
     if (!signal.aborted) createIcons({ icons });
     return;
   }

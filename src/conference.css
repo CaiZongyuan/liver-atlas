@@ -421,3 +421,23 @@
     height: 180px;
   }
 }
+
+#exercise[aria-busy="true"] > * {
+  visibility: hidden;
+}
+#exercise[aria-busy="true"] {
+  position: relative;
+  max-height: 300px;
+  overflow: hidden;
+}
+#exercise[aria-busy="true"]::before {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  content: "Loading 3D models…";
+  padding: 12px 0;
+  z-index: 3;
+}
+:lang(zh-CN) #exercise[aria-busy="true"]::before {
+  content: "正在载入三维模型…";
+}
