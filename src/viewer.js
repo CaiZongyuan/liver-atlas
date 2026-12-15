@@ -1,0 +1,257 @@
+import * as T from "three";
+import { colors, inflate, palette, t } from "./common.js";
+
+function decode(buffer) {
+  const names = new TextDecoder(),
+    arrays = {};
+  let offset = 0;
+  while (offset < buffer.byteLength) {
+    const name = names.decode(new Uint8Array(buffer, offset, 8)).trim();
+    offset += 8;
+    const header = new DataView(buffer, offset, 8);
+    const n = header.getUint32(0, true),
+      k = header.getUint32(4, true);
+    offset += 8;
+    const raw = new Int16Array(buffer, offset, n * 3);
+    offset += n * 6;
+    const coords = new Float32Array(n * 3);
+    for (let i = 0; i < coords.length; i += 3) {
+      coords[i] = raw[i] / 100;
+      coords[i + 1] = raw[i + 2] / 100;
+      coords[i + 2] = -raw[i + 1] / 100;
+    }
+    const geom = new T.BufferGeometry();
+    geom.setAttribute("position", new T.BufferAttribute(coords, 3));
+    geom.setIndex(new T.BufferAttribute(new Uint16Array(buffer, offset, k), 1));
+    geom.computeVertexNormals();
+    offset += k * 2;
+    arrays[name] = geom;
+  }
+  return arrays;
+}
+
+export async function createViewer(host, id, mode, signal) {
+  const hero = mode === "home";
+  const canvas = host.querySelector("canvas");
+  const bundles = [mode === "veins" ? id + "-veins" : id];
+  if (["segments", "plan"].includes(mode)) bundles.push(id + "-parts");
+  if (mode === "compare" || mode === "plan") bundles.push(id + "-error");
+  const payloads = await Promise.all(bundles.map((x) => inflate(x + ".mesh")));
+  if (signal.aborted) return;
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      preserveDrawingBuffer: true,
+    });
+  } catch {
+    host.innerHTML = `<img class="fallback" src="./data/cover.webp" alt="${t("Reference liver", "肝脏示意图")}"><p>${t("Enable WebGL for interactive 3D.", "开启 WebGL 以使用三维交互。")}</p>`;
+    return;
+  }
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-140, 140, 140, -140, 1, 1200),
+    model = new T.Group();
+  scene.add(model);
+  camera.position.z = 560;
+  scene.add(new T.HemisphereLight(0xfff9ed, 0xe7bdb5, 1.6));
+  for (const [x, y, z, strength] of [
+    [-3, 4, 3, 2.2],
+    [4, 1, -2, 2.6],
+    [0, -4, 1, 0.45],
+  ]) {
+    const light = new T.DirectionalLight(0xffffff, strength);
+    light.position.set(x, y, z);
+    scene.add(light);
+  }
+  const objects = {};
+  for (const buf of payloads) {
+    for (const [name, geometry] of Object.entries(decode(buf))) {
+      const mat = new T.MeshPhongMaterial({
+        shininess: 28,
+        specular: 0x363534,
+      });
+      objects[name] = new T.Mesh(geometry, mat);
+      model.add(objects[name]);
+    }
+  }
+  const shell = objects.liver;
+  // Increase opacity at grazing angles to reveal the outer contour without hiding the veins.
+  if (shell)
+    shell.material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `diffuseColor.a *= 0.52 + 1.32 * pow(1.0 - abs(dot(normalize(vViewPosition), normalize(normal))), 1.5);\n#include <opaque_fragment>`,
+      );
+    };
+  const bounds = new T.Box3().setFromObject(shell || model),
+    center = bounds.getCenter(new T.Vector3()),
+    size = bounds.getSize(new T.Vector3());
+  for (const obj of Object.values(objects))
+    obj.geometry.translate(-center.x, -center.y, -center.z);
+  let pitch = 0.12,
+    yaw = -0.35,
+    zoom = 1,
+    drag = null,
+    active = {};
+  function render() {
+    if (!signal.aborted) renderer.render(scene, camera);
+  }
+  function resize() {
+    const w = host.clientWidth,
+      h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    const ratio = w / h;
+    camera.top = Math.max(size.y * 0.58, (size.x * 0.56) / ratio);
+    camera.bottom = -camera.top;
+    camera.right = camera.top * ratio;
+    camera.left = -camera.right;
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+    render();
+  }
+  function show(name, color, alpha = 1, order = 0) {
+    const o = objects[name];
+    if (!o || alpha <= 0) return;
+    o.visible = true;
+    o.material.color.set(color);
+    o.material.opacity = alpha;
+    o.material.transparent = alpha < 1;
+    o.material.depthWrite = alpha === 1;
+    o.renderOrder = order;
+    return o;
+  }
+  function draw(opt = active) {
+    active = opt;
+    const {
+      opacity = 0.48,
+      hidden = [],
+      focus = 0,
+      removed = [],
+      progress = 0,
+      compare = "whole",
+      layer = "both",
+    } = opt;
+    for (const m of model.children) {
+      m.visible = false;
+      m.position.set(0, 0, 0);
+    }
+    model.rotation.set(
+      pitch,
+      yaw + Math.sin(progress * Math.PI) * 0.65,
+      0,
+      "YXZ",
+    );
+    if (mode === "segments") {
+      palette.forEach((c, i) =>
+        show("S" + (i + 1), c, !focus || i === focus - 1 ? 1 : 0.055),
+      );
+    } else if (mode === "plan") {
+      const travel = T.MathUtils.smoothstep(progress, 0.35, 0.85),
+        fade = 1 - T.MathUtils.smoothstep(progress, 0.64, 0.95);
+      const dx = removed.some((i) => i > 4) ? -1 : 1;
+      for (let i = 1; i <= 8; i++) {
+        const cut = removed.includes(i);
+        const piece = show(
+          "S" + i,
+          cut ? "#d55c3a" : "#399a89",
+          cut ? 0.38 * fade : 0.41,
+          2,
+        );
+        const lesion = show(
+          "T" + i,
+          cut ? "#a32654" : "#efae16",
+          cut ? fade : 1,
+        );
+        if (cut)
+          for (const obj of [piece, lesion])
+            if (obj) obj.position.set(dx * travel * 65, travel * 16, 0);
+      }
+      if (opt.remnant) show("rem", "#5861b8", 0.43, 3);
+    } else if (mode === "veins") {
+      if (layer === "both" && compare === "veins")
+        for (const k of ["miss", "extra", "hit"]) show(k, colors[k]);
+      else if (layer === "prediction") show("pred", colors.extra);
+      else {
+        if (compare !== "hv") show("pv", colors.pv);
+        if (compare !== "pv") show("hv", colors.hv);
+      }
+    } else if (mode === "compare") {
+      const [refs, pred] = {
+        whole: [["liver"], "whole"],
+        tumor: [["tumor"], "ai"],
+        veins: [["pv", "hv"], "vessels"],
+      }[compare];
+      if (layer !== "prediction")
+        for (const k of refs) show(k, colors.miss, layer === "both" ? 0.68 : 1);
+      if (layer !== "reference")
+        show(pred, colors.extra, layer === "both" ? 0.58 : 1, 1);
+    } else {
+      for (const [k, c] of Object.entries(colors))
+        if (!hidden.includes(k))
+          show(k, c, k === "liver" ? opacity : 1, k === "liver" ? 2 : 0);
+    }
+    render();
+  }
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    drag = [e.clientX, e.clientY];
+  };
+  canvas.onpointermove = (e) => {
+    if (!drag) return;
+    pitch += (e.clientY - drag[1]) * 0.01;
+    yaw += (e.clientX - drag[0]) * 0.01;
+    drag = [e.clientX, e.clientY];
+    draw();
+  };
+  canvas.onlostpointercapture = () => (drag = null);
+  const scale = (delta) => {
+    zoom = T.MathUtils.clamp(zoom * delta, 0.6, 4);
+    resize();
+  };
+  canvas.onwheel = (e) => {
+    if (hero && !e.ctrlKey) return;
+    e.preventDefault();
+    scale(Math.exp(-e.deltaY * 0.001));
+  };
+  canvas.onkeydown = (e) => {
+    if (e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      yaw += e.key === "ArrowLeft" ? -0.2 : e.key === "ArrowRight" ? 0.2 : 0;
+      pitch += e.key === "ArrowUp" ? -0.2 : e.key === "ArrowDown" ? 0.2 : 0;
+      draw();
+    }
+  };
+  host
+    .querySelectorAll("[data-zoom]")
+    .forEach((b) => (b.onclick = () => scale(+b.dataset.zoom)));
+  host.querySelector("[data-reset]").onclick = () => {
+    pitch = 0.12;
+    yaw = -0.35;
+    zoom = 1;
+    resize();
+    draw();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+  draw();
+  resize();
+  host.classList.add("loaded");
+  signal.addEventListener(
+    "abort",
+    () => {
+      observer.disconnect();
+      for (const m of model.children) {
+        m.geometry.dispose();
+        m.material.dispose();
+      }
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+    { once: true },
+  );
+  return draw;
+}

@@ -1,0 +1,31 @@
+# Data and methods
+
+## Imaging credit
+
+Simpson AL, Peoples J, Creasy JM, Fichtinger G, Gangai N, Lasso A, Keshava Murthy KN, Shia J, D'Angelica MI, Do RKG (2023). *Preoperative CT and Survival Data for Patients Undergoing Resection of Colorectal Liver Metastases*. The Cancer Imaging Archive. [Dataset DOI](https://doi.org/10.7937/QXK2-QG03) · [Collection](https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Imaging derivatives in `public/data` are provided under CC BY 4.0 with the changes described below. The MIT license covers original project code and teaching text. Third-party components retain their respective terms.
+
+Ten public cases have local sequential labels. The site uses cropped image arrays, relative geometry and derived statistics. The repository excludes original DICOM headers, patient keys, dates, clinical records and source archives. The sample comes from one collection and overlap with model training is unknown.
+
+## Processing
+
+1. Order CT slices by physical position. Verify orientation, pixel spacing and the reference frame before placing each SEG frame on the matching slice. Apply HU slope and intercept.
+2. Run TotalSegmentator 2.14.0 in standard mode with `liver_vessels` (008, fold 0) for ten cases and `liver_segments` (570, fold 0) for Cases 01–03. Case 01 also supplies a CT patch for the network viewer.
+3. Crop to the region spanning the liver, targets and predictions. Window CT at width 360 HU and level 75 HU. Store row-major tiled WebP previews at quality 66. Keep measurement labels lossless. Produce meshes using Flying Edges, windowed sinc smoothing and quadric decimation. Mesh positions are relative and quantized to 0.01 mm.
+4. For the segment exercise, clip predictions to the reference liver and assign missing liver voxels to the closest labeled boundary in physical space. Lesion fragments outside the reference liver are excluded from the simulation. For evaluation, use the original predicted segment union and raw whole-segment exclusions. The published remnant is a preoperative plan. Different regions do not imply a surgical error.
+5. For veins, restrict both masks to the reference liver. Portal and hepatic coverage use separate reference denominators against the same combined prediction. Extract Lee skeletons. Calculate clDice as the harmonic mean of the two centerline-in-mask fractions. Estimate local radius by distance to background on the native grid. Use the mean of eligible case-level fractions. HD95 uses the larger of the two directional 95th percentiles on six-neighbor boundaries.
+6. For the assisted split, use up to one or three reference-guided seeds per tree with a 15 mm minimum within-class separation. Propagate over 26-connected predicted voxels with physical edge lengths. Unreachable and equidistant points are left unlabeled. Threshold growth is a separate experiment restricted to 3 mm from baseline predictions.
+
+## Formats
+
+- `caseNN.mask` contains gzip-compressed little-endian unsigned 16-bit voxels in slice-row-column order. The lowest eight bits represent reference liver, portal, hepatic, tumor, planned remnant, predicted tumor, predicted vessels and raw predicted liver. Bits 8–11 encode the adjusted segment and bits 12–15 the original segment. `cases.json` supplies array dimensions and spacing in the same order.
+- `*.mesh` contains a gzip stream of records. Each consists of an eight-byte space-padded ASCII name, little-endian uint32 vertex and index counts, signed int16 XYZ triples and uint16 triangle indices.
+- `curves.json` contains selected historical scalar training traces from released fold 0 checkpoints. Activation maps use each layer's central slice, mean absolute channel response and independent percentile scaling. The output map is a single patch prediction.
+
+## Model and software credits
+
+- Wasserthal et al., [TotalSegmentator](https://doi.org/10.1148/ryai.230024), [task descriptions and licenses](https://github.com/wasserth/TotalSegmentator).
+- Isensee et al., [nnU-Net](https://doi.org/10.1038/s41592-020-01008-z). Published cross-validation summaries from [MSD Liver](https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/tree/56132f80eedd3023d58fd2310e26e27c9b775f5f) and [MSD HepaticVessel](https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/tree/be5bfaf1a14943c529f3e955a0c3b3483ae8c6d8), label 2 only.
+- [Medical Segmentation Decathlon](https://arxiv.org/abs/1902.09063) and [Couinaud segmentation](https://doi.org/10.1007/978-3-030-32692-0_32).
+- [3D Slicer](https://www.slicer.org/), [VTK](https://vtk.org/), [Three.js](https://threejs.org/), [Lucide](https://lucide.dev/) and [Fontsource](https://fontsource.org/). See [bundled notices](public/third-party.txt).
