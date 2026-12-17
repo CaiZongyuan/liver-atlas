@@ -1,70 +1,152 @@
 import { t } from "./common.js";
-export const course = () => [
+export const curriculum = () => [
   [
-    "slicer",
-    t("Explore CT in 3D Slicer", "用 3D Slicer 浏览 CT"),
-    t(
-      "Load a series, set the window and follow a vessel through adjacent slices.",
-      "导入序列、调节窗宽窗位，逐层追踪血管。",
-    ),
+    t("Reading and reconstruction", "阅片与重建"),
+    [
+      [
+        "slicer",
+        t("Explore CT in 3D Slicer", "用 3D Slicer 浏览 CT"),
+        t(
+          "Load a series, set the window and follow a vessel through adjacent slices.",
+          "导入序列、调节窗宽窗位，逐层追踪血管。",
+        ),
+      ],
+      [
+        "lesions",
+        t("Find and review lesions", "识别与复核病灶"),
+        t(
+          "Run TotalSegmentator and check individual lesions against reference labels.",
+          "运行 TotalSegmentator，对照参考标注逐灶复核。",
+        ),
+      ],
+      [
+        "reconstruct",
+        t("Build a 3D liver", "重建三维肝脏"),
+        t(
+          "Turn masks into surfaces and expose the two venous trees.",
+          "将掩膜转成表面，分别查看两套静脉。",
+        ),
+      ],
+      [
+        "network",
+        t("Inside nnU-Net", "理解 nnU-Net"),
+        t(
+          "Follow one CT patch through the network and explore its training history.",
+          "观察 CT 块在网络中的逐层变化和训练曲线。",
+        ),
+      ],
+    ],
   ],
   [
-    "lesions",
-    t("Find and review lesions", "识别与复核病灶"),
-    t(
-      "Run TotalSegmentator and check individual lesions against reference labels.",
-      "运行 TotalSegmentator，对照参考标注逐灶复核。",
-    ),
+    t("CT rendering", "CT 体渲染"),
+    [
+      [
+        "e00",
+        t("Compare chest presets", "比较胸部 CT 预设"),
+        "3D Slicer · CTChest",
+      ],
+      [
+        "e00/opacity",
+        t("Read an opacity curve", "读懂不透明度曲线"),
+        t("Sample six HU values.", "对照六个 HU 采样值，解释脊柱为何显现。"),
+      ],
+      [
+        "e00/light",
+        t("Classic and cinematic rendering", "传统与电影级体渲染"),
+        "NiiVue · WebGPU / WebGL2",
+      ],
+      [
+        "e00/clip",
+        t("Clip the chest wall", "用裁切平面观察胸腔"),
+        t(
+          "Compare Clip 0 and Clip 2.",
+          "切换 Clip 0 与 Clip 2，观察前胸遮挡。",
+        ),
+      ],
+    ],
   ],
   [
-    "reconstruct",
-    t("Build a 3D liver", "重建三维肝脏"),
-    t(
-      "Turn masks into surfaces and expose the two venous trees.",
-      "将掩膜转成表面，分别查看两套静脉。",
-    ),
+    t("Anatomy and distances", "肝段、血管与病灶"),
+    [
+      [
+        "segments",
+        t("Map the eight segments", "辨认肝脏八段"),
+        t(
+          "Isolate Couinaud segments and measure their volumes.",
+          "单独观察 Couinaud 肝段并计算体积。",
+        ),
+      ],
+      [
+        "e00/territory",
+        t("Map portal territories", "划分门静脉供区"),
+        t(
+          "Check coverage by two nearest-path regions.",
+          "检验两条路径划分的区域是否覆盖全肝。",
+        ),
+      ],
+      [
+        "e00/liver-distance",
+        t(
+          "Measure tumour proximity and volume",
+          "测量病灶到静脉的距离与病灶体积",
+        ),
+        "Slicer-Liver · Distance Map / Volumetry",
+      ],
+    ],
   ],
   [
-    "network",
-    t("Inside nnU-Net", "理解 nnU-Net"),
-    t(
-      "Follow one CT patch through the network and explore its training history.",
-      "观察 CT 块在网络中的逐层变化和训练曲线。",
-    ),
+    t("Virtual resection", "虚拟切除与推演"),
+    [
+      [
+        "plan",
+        t("Simulate a resection", "模拟肝段切除"),
+        t(
+          "Animate a selection and calculate how much tissue and lesion volume remains.",
+          "播放肝段分离过程，计算保留组织与病灶体积。",
+        ),
+      ],
+      [
+        "e00/liver",
+        t("Compare flat and curved cuts", "比较平面与曲面切除"),
+        t(
+          "Check the simulated remnant volume.",
+          "切换平面与曲面，核对模拟保留量。",
+        ),
+      ],
+      [
+        "e00/map",
+        t("Read a resectogram", "读懂切除面展开图"),
+        t(
+          "Check contour orientation in the mirror view.",
+          "用镜像核对 Resectogram 上的血管方向。",
+        ),
+      ],
+    ],
   ],
   [
-    "segments",
-    t("Map the eight segments", "辨认肝脏八段"),
-    t(
-      "Isolate Couinaud segments and measure their volumes.",
-      "单独观察 Couinaud 肝段并计算体积。",
-    ),
-  ],
-  [
-    "plan",
-    t("Simulate a resection", "模拟肝段切除"),
-    t(
-      "Animate a selection and calculate how much tissue and lesion volume remains.",
-      "播放肝段分离过程，计算保留组织与病灶体积。",
-    ),
-  ],
-  [
-    "compare",
-    t("Audit the reconstruction", "复核重建误差"),
-    t(
-      "Compare predictions and reference masks in 3D and on axial slices.",
-      "在三维和轴位切片上比较原始预测与参考标注。",
-    ),
-  ],
-  [
-    "veins",
-    t("Test vessel coverage", "验证血管覆盖率"),
-    t(
-      "Explore ten cases and measure where fine vessels disappear.",
-      "查看十例数据，量化细血管的遗漏。",
-    ),
+    t("Validation", "重建验证"),
+    [
+      [
+        "compare",
+        t("Audit the reconstruction", "复核重建误差"),
+        t(
+          "Compare predictions and reference masks in 3D and on axial slices.",
+          "在三维和轴位切片上比较原始预测与参考标注。",
+        ),
+      ],
+      [
+        "veins",
+        t("Test vessel coverage", "验证血管覆盖率"),
+        t(
+          "Explore ten cases and measure where fine vessels disappear.",
+          "查看十例数据，量化细血管的遗漏。",
+        ),
+      ],
+    ],
   ],
 ];
+export const course = () => curriculum().flatMap(([, items]) => items);
+
 export function guide(id) {
   const block = (a, b, c, d) => `<h3>${t(a, b)}</h3><p>${t(c, d)}</p>`;
   switch (id) {

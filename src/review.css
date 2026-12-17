@@ -187,26 +187,6 @@
   color: var(--clay);
   text-decoration: underline;
 }
-.review-link {
-  background: #f1ede5;
-  display: flex;
-  padding: 24px 26px;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: 12px;
-  margin-top: 36px;
-}
-.review-link b {
-  display: block;
-  font-size: 19px;
-}
-.review-link svg {
-  width: 25px;
-  height: 25px;
-}
-.review-link span {
-  font-size: 15px;
-}
 #reviewLoading {
   padding: 40px 0;
 }
@@ -303,9 +283,6 @@
   #nav.open {
     gap: 10px;
     flex-wrap: wrap;
-  }
-  .review-link {
-    padding: 15px;
   }
   .review .lessonBar button {
     font-size: 13px;

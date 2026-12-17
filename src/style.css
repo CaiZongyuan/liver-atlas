@@ -62,7 +62,6 @@ button,
 .lessonBar,
 nav,
 footer,
-.entry,
 .rotate,
 label {
   display: flex;
@@ -334,52 +333,11 @@ figcaption {
   opacity: 0.52;
   text-decoration: line-through;
 }
-.index,
 .pageEnd,
 .research,
 footer {
   border-top: 1px solid var(--line);
   padding: 36px 0 58px;
-}
-.index .between {
-  margin-bottom: 27px;
-}
-.index a {
-  display: block;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 42px 19px;
-}
-.tile {
-  aspect-ratio: 1.58;
-  background: #ebe8de;
-  overflow: hidden;
-  border-radius: 10px;
-}
-.tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.45s;
-}
-.cards a:hover img {
-  transform: scale(1.05);
-}
-.entry {
-  gap: 9px;
-  margin: 17px 0 7px;
-}
-.entry .mono {
-  color: var(--clay);
-}
-.entry svg {
-  margin-left: auto;
-}
-.cards p {
-  color: var(--muted);
-  font-size: 15px;
 }
 .lessonBar {
   margin: 30px 0 44px;
@@ -633,9 +591,6 @@ footer span {
   .links {
     gap: 17px;
   }
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .hero {
     gap: 10px;
   }
@@ -766,24 +721,6 @@ footer span {
     padding: 10px;
     gap: 8px;
   }
-  .index {
-    padding-top: 24px;
-  }
-  .index .mono {
-    font-size: 11px;
-  }
-  .index h2 {
-    font-size: 34px;
-  }
-  .index .between {
-    margin-bottom: 18px;
-  }
-  .entry h3 {
-    font-size: 18px;
-  }
-  .index p {
-    font-size: 14px;
-  }
   .organ-buttons .flex {
     gap: 1px;
   }
@@ -811,19 +748,6 @@ footer span {
   }
 }
 @media (max-width: 540px) {
-  .cards {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .index .between > .mono {
-    display: none;
-  }
-  .tile {
-    aspect-ratio: 1.88;
-  }
-  .entry h3 {
-    font-size: 21px;
-  }
   .top .links {
     gap: 9px;
   }
@@ -846,5 +770,99 @@ footer span {
   }
   .pageEnd .solid {
     max-width: 65%;
+  }
+}
+#nav [aria-current] {
+  color: var(--clay);
+  font-weight: 700;
+}
+@media (min-width: 821px) {
+  .top {
+    height: 68px;
+  }
+  .brand {
+    margin-right: 3vw;
+  }
+  #nav {
+    margin-right: auto;
+    gap: 28px;
+  }
+  #nav a {
+    height: 68px;
+    border-bottom: 2px solid transparent;
+  }
+  #nav [aria-current] {
+    border-color: currentColor;
+  }
+  .lessonBar {
+    margin: 22px 0 30px;
+  }
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+    gap: 5vw;
+  }
+}
+.lesson article h1 {
+  font-family: inherit;
+  font-size: clamp(29px, 3vw, 43px);
+  font-weight: 650;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 12px 0 16px;
+}
+.lesson article p,
+.lesson li {
+  line-height: 1.88;
+}
+.lesson article .intro {
+  font-size: 17px;
+  line-height: 1.75;
+  padding-bottom: 20px;
+}
+.lesson article h3 {
+  font-weight: 650;
+  font-size: 21px;
+  margin: 26px 0 8px;
+}
+.lesson aside {
+  box-shadow: 0 6px 28px #20170b06;
+}
+.lesson aside > .between {
+  flex-wrap: wrap;
+}
+.lesson .pageEnd {
+  flex-wrap: wrap;
+}
+.pageEnd a {
+  max-width: 49%;
+}
+.lesson .eyebrow {
+  font-size: 13px;
+}
+.volume-lab aside .mono {
+  letter-spacing: 0;
+  font-size: 11px;
+}
+@media (max-width: 820px) {
+  .lesson article .intro {
+    padding-bottom: 6px;
+    font-size: 16px;
+  }
+  .lessonBar select {
+    min-width: 0;
+  }
+  .lessonBar > a {
+    flex-shrink: 0;
+  }
+  .lesson .ray {
+    min-width: 0;
+  }
+  .volume-lab .wipe figcaption {
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .lesson article p {
+    overflow-wrap: anywhere;
   }
 }

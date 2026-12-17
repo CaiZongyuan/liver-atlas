@@ -10,7 +10,7 @@
 
 **Liver Atlas** is a hands-on course in reading abdominal CT, building 3D models and checking AI segmentations. Follow along in **3D Slicer** with **TotalSegmentator**, or open the interactive examples in a WebGL browser. The browser uses precomputed results, so you can start without installing the imaging software.
 
-<p align="center"><b>8 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
+<p align="center"><b>16 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
 
 ## Can you spot what the model missed?
 
@@ -52,10 +52,18 @@ Teal shows the retained liver and coral shows the selected segments moving away.
 | **02**　[Review lesions](https://caizongyuan.github.io/liver-atlas/#/en/lesions) | Check how much of each reference label the model captured. |
 | **03**　[Reconstruct the liver](https://caizongyuan.github.io/liver-atlas/#/en/reconstruct) | Rotate the surface, adjust opacity and isolate each venous tree. |
 | **04**　[Look inside nnU-Net](https://caizongyuan.github.io/liver-atlas/#/en/network) | Inspect feature maps and explore 1,000 epochs of training history. |
-| **05**　[Map Couinaud segments](https://caizongyuan.github.io/liver-atlas/#/en/segments) | Isolate each of the eight regions and check its volume. |
-| **06**　[Simulate a resection](https://caizongyuan.github.io/liver-atlas/#/en/plan) | Change a selection and recalculate the retained fraction. |
-| **07**　[Audit the reconstruction](https://caizongyuan.github.io/liver-atlas/#/en/compare) | Compare surface distances, reference masks and prediction errors. |
-| **08**　[Evaluate vessel coverage](https://caizongyuan.github.io/liver-atlas/#/en/veins) | Compare ten cases by vessel size and export the measurements as CSV. |
+| **05**　[Compare chest presets](https://caizongyuan.github.io/liver-atlas/#/en/e00) | 3D Slicer · CTChest |
+| **06**　[Read an opacity curve](https://caizongyuan.github.io/liver-atlas/#/en/e00/opacity) | Sample six HU values. |
+| **07**　[Classic and cinematic rendering](https://caizongyuan.github.io/liver-atlas/#/en/e00/light) | NiiVue · WebGPU / WebGL2 |
+| **08**　[Clip the chest wall](https://caizongyuan.github.io/liver-atlas/#/en/e00/clip) | Compare Clip 0 and Clip 2. |
+| **09**　[Map Couinaud segments](https://caizongyuan.github.io/liver-atlas/#/en/segments) | Isolate each of the eight regions and check its volume. |
+| **10**　[Map portal territories](https://caizongyuan.github.io/liver-atlas/#/en/e00/territory) | Check coverage by two nearest-path regions. |
+| **11**　[Measure tumour proximity and volume](https://caizongyuan.github.io/liver-atlas/#/en/e00/liver-distance) | Slicer-Liver · Distance Map / Volumetry |
+| **12**　[Simulate a resection](https://caizongyuan.github.io/liver-atlas/#/en/plan) | Change a selection and recalculate the retained fraction. |
+| **13**　[Compare flat and curved cuts](https://caizongyuan.github.io/liver-atlas/#/en/e00/liver) | Check the simulated remnant volume. |
+| **14**　[Read a resectogram](https://caizongyuan.github.io/liver-atlas/#/en/e00/map) | Check contour orientation in the mirror view. |
+| **15**　[Audit the reconstruction](https://caizongyuan.github.io/liver-atlas/#/en/compare) | Compare surface distances, reference masks and prediction errors. |
+| **16**　[Evaluate vessel coverage](https://caizongyuan.github.io/liver-atlas/#/en/veins) | Compare ten cases by vessel size and export the measurements as CSV. |
 
 All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and the four case conference exercises. Use the language switcher to keep your place when changing languages.
 
