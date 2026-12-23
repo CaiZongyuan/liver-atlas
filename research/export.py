@@ -1,0 +1,76 @@
+"""Export reviewed derivatives on the existing teaching grid, never DICOM metadata."""
+import argparse
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as ndi
+
+from atlas.dicom import check
+from atlas.infer import digest
+from compare import read_case
+from paired import DATA, HERE, align
+
+OUT = DATA / 'v2'
+
+
+def write_json(name, obj):
+    (OUT / name).write_text(json.dumps(obj, separators=(',', ':'), allow_nan=False), encoding='utf8')
+
+
+def describe(mask, spacing):
+    components, count = ndi.label(mask, np.ones((3, 3, 3)))
+    check(count < 256, 'too many components')
+    items = []
+    for i, box in enumerate(ndi.find_objects(components), 1):
+        points = np.argwhere(components[box] == i) + [s.start for s in box]
+        middle = points.mean(axis=0)
+        nearest = np.linalg.norm((points - middle) * spacing, axis=1).argmin()
+        items.append(dict(kji=points[nearest].tolist(), voxels=len(points)))
+    return components.astype('u1'), items
+
+
+def arena(old, new):
+    fixtures = json.loads((HERE / 'fixtures.json').read_text())
+    cases = json.loads((DATA / 'cases.json').read_text())
+    for case, alias in fixtures.items():
+        a, ma, pa = read_case(old, alias, 'liver_vessels')
+        b, mb, pb = read_case(new, alias, 'liver_lesions')
+        check(a['ctSha256'] == b['ctSha256'] and a['segSha256'] == b['segSha256'], 'unpaired')
+        meta = cases[case]
+        offset = align(case, meta, old / alias, pa, pb)['offsetKji']
+        crop = tuple(slice(start, start + size) for start, size in zip(offset, meta['shape']))
+        reference = np.frombuffer(gzip.decompress((DATA / (case + '.mask')).read_bytes()), '<u2')
+        reference = (reference & 8 > 0).reshape(meta['shape'])
+        _, targets = describe(reference, meta['sp'])
+        models = []
+        payload = []
+        for info, row, mask in [(a, ma, pa), (b, mb, pb)]:
+            check(mask[crop].sum() == mask.sum(), 'prediction outside teaching crop')
+            labels, items = describe(mask[crop], meta['sp'])
+            check(len(items) == len(row['candidates']) and len(targets) == len(row['targets']), 'label mismatch')
+            payload.append(labels.tobytes())
+            fields = ['dice', 'surfaceDice2mm', 'hd95Mm', 'iou0.1', 'iou0.25', 'iou0.5']
+            models.append(dict(candidates=items, provenance=info['outputs']['prediction.nii.gz'],
+                               **{key: row[key] for key in fields}))
+        peak = int(np.argmax((pa[crop] ^ pb[crop]).sum(axis=(1, 2))))
+        (OUT / f'{case}-models.bits').write_bytes(gzip.compress(b''.join(payload), mtime=0))
+        write_json(f'{case}-models.json', dict(mode='auto', targets=targets, models=models, peak=peak))
+
+
+def manifest():
+    files = {p.name: digest(p) for p in sorted(OUT.iterdir()) if p.name != 'manifest.json'}
+    write_json('manifest.json', dict(version=2, dataset='TCIA CRLM', source='https://doi.org/10.7937/QXK2-QG03',
+               license='CC BY 4.0', grid='cases.json cropped KJI', units=['mm', 'mL'],
+               models=json.loads((HERE / 'atlas/models.json').read_text()), sha256=files))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('old', type=Path)
+    parser.add_argument('new', type=Path)
+    args = parser.parse_args()
+    OUT.mkdir(exist_ok=True)
+    arena(args.old, args.new)
+    manifest()

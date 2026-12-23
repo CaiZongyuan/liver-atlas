@@ -7,3 +7,6 @@ dist/
 *.zip
 .env*
 __pycache__/
+.venv/
+data_local/
+runs/

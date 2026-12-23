@@ -111,7 +111,7 @@ export function download() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export function planning(c) {
-  return `<h3>${t("How close is a whole-segment model?", "按整段模拟与原规划相差多少？")}</h3><p>${t("For an independent comparison, remove each selection from the raw eight-label prediction and compare with the published planned remnant. The animation uses the reference-adjusted partition, which has a different outer contour.", "这里从未经修正的八段预测中移除各组肝段，与公开术前保留区比较。动画使用按参考肝脏调整的分区，因此外轮廓有所不同。")}</p>${table(
+  return `<h3>${t("How close is a whole-segment model?", "按整段模拟与回顾性重建相差多少？")}</h3><p>${t("For an independent comparison, remove each selection from the raw eight-label prediction and compare with the retrospectively reconstructed remnant. The animation uses the reference-adjusted partition, which has a different outer contour.", "这里从未经修正的八段预测中移除各组肝段，与回顾性重建的保留区比较。动画使用按参考肝脏调整的分区，因此外轮廓有所不同。")}</p>${table(
     [t("Removed", "移除"), t("Retained mL", "保留 mL"), "Dice", "HD95 mm"],
     c.plans.map((a, i) => [
       presetNames()[i],

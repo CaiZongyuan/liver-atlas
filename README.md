@@ -10,7 +10,7 @@
 
 **Liver Atlas** is a hands-on course in reading abdominal CT, building 3D models and checking AI segmentations. Follow along in **3D Slicer** with **TotalSegmentator**, or open the interactive examples in a WebGL browser. The browser uses precomputed results, so you can start without installing the imaging software.
 
-<p align="center"><b>16 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
+<p align="center"><b>18 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
 
 ## Can you spot what the model missed?
 
@@ -40,7 +40,7 @@ Teal shows the retained liver and coral shows the selected segments moving away.
 | A · Right lobe | S5–S8 | 778.25 mL | 1.13 mL |
 | B · Right posterior | S6–S7 | 1,583.51 mL | 3.25 mL |
 
-[Open the synchronized lab →](https://caizongyuan.github.io/liver-atlas/#/en/dual/case01) Toggle S5 in one view. Which labels change sides? Send either selection to the [case conference](https://caizongyuan.github.io/liver-atlas/#/en/review/case01) to compare it with the published preoperative plan and print a one-page brief. Review progress stays in the tab until refresh.
+[Open the synchronized lab →](https://caizongyuan.github.io/liver-atlas/#/en/dual/case01) Toggle S5 in one view. Which labels change sides? Send either selection to the [case conference](https://caizongyuan.github.io/liver-atlas/#/en/review/case01) to compare it with the retrospectively reconstructed remnant and print a one-page brief. Review progress stays in the tab until refresh.
 
 > These exercises teach spatial reasoning and model evaluation. A geometric overlap cannot establish vascular invasion, postoperative function or the suitability of a procedure.
 
@@ -64,6 +64,8 @@ Teal shows the retained liver and coral shows the selected segments moving away.
 | **14**　[Read a resectogram](https://caizongyuan.github.io/liver-atlas/#/en/e00/map) | Check contour orientation in the mirror view. |
 | **15**　[Audit the reconstruction](https://caizongyuan.github.io/liver-atlas/#/en/compare) | Compare surface distances, reference masks and prediction errors. |
 | **16**　[Evaluate vessel coverage](https://caizongyuan.github.io/liver-atlas/#/en/veins) | Compare ten cases by vessel size and export the measurements as CSV. |
+| **17**　[Voxel to volume](https://caizongyuan.github.io/liver-atlas/#/en/grid) | KJI → mm → mL |
+| **18**　[E01 · Lesion models](https://caizongyuan.github.io/liver-atlas/#/en/arena) | 008 vs 591 · IoU · Dice · HD95 |
 
 All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and the four case conference exercises. Use the language switcher to keep your place when changing languages.
 
@@ -91,6 +93,7 @@ Open the local URL printed by Vite. Run `npm run check` to verify the data, `npm
 | Slices and meshes | [Interactive labs](src/lab.js) · [Three.js viewer](src/viewer.js) |
 | Case conference | [Challenge](src/challenge.js) · [Vessel map](src/risk.js) · [A/B comparison](src/dual.js) · [Review](src/review.js) |
 | Spatial analysis | [Asset generator](scripts/spatial.py) · [Checks](scripts/check.mjs) · [Formats and metrics](DATA.md) |
+| Local research | [Native CT inference, ten-case regression and spatial experiments](research/README.md) |
 
 To regenerate spatial data from the distributed masks, install NumPy, SciPy and scikit-image, then run `python scripts/spatial.py` and `npm run check`. For new cases, document the public source, license and measurement conventions. Keep raw clinical records outside the repository.
 

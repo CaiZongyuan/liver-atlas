@@ -1,0 +1,3 @@
+idc-index-data==26.0.0
+duckdb==2.0.1
+requests==2.34.2

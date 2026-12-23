@@ -99,6 +99,8 @@ export function catalog(selected) {
     "e00/map": "rmap",
   };
   const practice = {
+    grid: "slicer",
+    arena: "lesions",
     challenge: "slicer",
     risk: "veins",
     dual: "plan",

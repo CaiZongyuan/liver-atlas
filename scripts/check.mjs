@@ -2,10 +2,33 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { analyzeLabels, volumes } from "../src/review-data.js";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 const folder = "public/data/";
 const cases = JSON.parse(readFileSync(folder + "cases.json"));
 assert.equal(Object.keys(cases).length, 10);
+const v2 = folder + "v2/";
+const manifest = JSON.parse(readFileSync(v2 + "manifest.json"));
+assert.equal(manifest.version, 2);
+assert.equal(manifest.license, "CC BY 4.0");
+assert.deepEqual(manifest.units, ["mm", "mL"]);
+assert.deepEqual(
+  Object.keys(manifest.sha256).sort(),
+  readdirSync(v2)
+    .filter((n) => n !== "manifest.json")
+    .sort(),
+);
+for (const [name, hash] of Object.entries(manifest.sha256)) {
+  assert.match(name, /^case(0[1-9]|10)-models.(json|bits)$/);
+  const src = readFileSync(v2 + name);
+  assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
+  if (name.endsWith(".json"))
+    assert.doesNotMatch(
+      src.toString(),
+      /PatientID|InstanceUID|DICOM|[A-Z]:\\|User(s)?[/]/i,
+    );
+}
 for (const name of readdirSync(folder)) {
+  if (name === "v2") continue;
   const src = readFileSync(folder + name);
   assert.match(name, /\.(webp|json|mask|mesh|bits)$/);
   if (name.endsWith(".webp")) {
@@ -36,6 +59,41 @@ for (const name of readdirSync(folder)) {
 }
 for (const [id, c] of Object.entries(cases)) {
   const data = gunzipSync(readFileSync(folder + id + ".mask"));
+  const labels = gunzipSync(readFileSync(v2 + id + "-models.bits"));
+  const arena = JSON.parse(readFileSync(v2 + id + "-models.json"));
+  assert.equal(arena.mode, "auto");
+  assert.equal(labels.length, data.length);
+  assert.equal(arena.models.length, 2);
+  for (const [i, m] of arena.models.entries()) {
+    const size = data.length / 2;
+    const counts = new Uint32Array(m.candidates.length + 1);
+    let hit = 0;
+    for (let j = 0; j < size; j++) {
+      const label = labels[i * size + j];
+      if (label >= counts.length) throw Error(id + " invalid candidate");
+      counts[label]++;
+      if (label && data[2 * j] & 8) hit++;
+    }
+    assert.ok(
+      Math.abs(m.dice - (2 * hit) / (size - counts[0] + c.target)) < 1e-9,
+    );
+    m.candidates.forEach(({ kji: [z, y, x], voxels }, j) => {
+      assert.equal(counts[j + 1], voxels);
+      assert.equal(
+        labels[i * size + (z * c.shape[1] + y) * c.shape[2] + x],
+        j + 1,
+      );
+    });
+    for (const threshold of [0.1, 0.25, 0.5]) {
+      const { matches, tp, fp, fn } = m["iou" + threshold];
+      assert.equal(tp, matches.length);
+      assert.equal(tp + fp, m.candidates.length);
+      assert.equal(tp + fn, arena.targets.length);
+      for (const key of ["candidate", "target"])
+        assert.equal(new Set(matches.map((pair) => pair[key])).size, tp);
+      assert.ok(matches.every((pair) => pair.iou >= threshold));
+    }
+  }
   assert.equal(data.length, 2 * c.shape.reduce((x, y) => x * y));
   const counts = Array(8).fill(0);
   let liver = 0,

@@ -10,7 +10,7 @@
 
 **Liver Atlas** 是一门从腹部 CT 阅片到肝脏三维重建的交互课程。你可以跟着教程在 **3D Slicer** 中运行 **TotalSegmentator**，也可以直接用支持 WebGL 的浏览器操作预计算病例，逐层核对 AI 分割结果。
 
-<p align="center"><b>16 节交互课程</b>　 · 　<b>10 例公开 CT</b>　 · 　<b>3 例术前讨论演练</b>　 · 　<b>中英双语</b></p>
+<p align="center"><b>18 节交互课程</b>　 · 　<b>10 例公开 CT</b>　 · 　<b>3 例术前讨论演练</b>　 · 　<b>中英双语</b></p>
 
 ## 你能发现 AI 漏掉的病灶吗？
 
@@ -40,7 +40,7 @@
 | A · 右半肝 | S5–S8 | 778.25 mL | 1.13 mL |
 | B · 右后区 | S6、S7 | 1,583.51 mL | 3.25 mL |
 
-[进入双方案推演 →](https://caizongyuan.github.io/liver-atlas/#/zh/dual/case01) 试着在一侧切换 S5，看看哪些标签的交叠体积发生了变化。把任一方案带入[术前复核](https://caizongyuan.github.io/liver-atlas/#/zh/review/case01)，与公开的术前勾画对照，打印一页讨论单。练习进度保存在当前标签页，刷新后清空。
+[进入双方案推演 →](https://caizongyuan.github.io/liver-atlas/#/zh/dual/case01) 试着在一侧切换 S5，看看哪些标签的交叠体积发生了变化。把任一方案带入[术前复核](https://caizongyuan.github.io/liver-atlas/#/zh/review/case01)，与回顾性重建的保留区对照，打印一页讨论单。练习进度保存在当前标签页，刷新后清空。
 
 > 课程用于学习影像解剖与模型评估。几何交叠无法单独判定血管侵犯、术后肝功能或手术可行性。
 
@@ -64,6 +64,8 @@
 | **14**　[读懂切除面展开图](https://caizongyuan.github.io/liver-atlas/#/zh/e00/map) | 用镜像核对 Resectogram 上的血管方向。 |
 | **15**　[复核重建误差](https://caizongyuan.github.io/liver-atlas/#/zh/compare) | 对照参考掩膜，查看漏分区域和表面距离。 |
 | **16**　[验证血管覆盖率](https://caizongyuan.github.io/liver-atlas/#/zh/veins) | 按血管粗细比较十例结果，下载 CSV 指标表。 |
+| **17**　[从体素到体积](https://caizongyuan.github.io/liver-atlas/#/zh/grid) | KJI → mm → mL |
+| **18**　[E01 · 病灶模型对照](https://caizongyuan.github.io/liver-atlas/#/zh/arena) | 008 vs 591 · IoU · Dice · HD95 |
 
 十个病例均支持病灶和血管复核。病例 01–03 另有独立标注掩膜、八段预测及四项术前讨论练习。页面顶栏可切换语言并保留当前章节。
 
@@ -91,6 +93,7 @@ npm run dev
 | 切片与网格 | [交互实验](src/lab.js) · [Three.js 查看器](src/viewer.js) |
 | 术前讨论 | [盲读挑战](src/challenge.js) · [血管地图](src/risk.js) · [双方案对照](src/dual.js) · [术前复核](src/review.js) |
 | 空间分析 | [素材生成脚本](scripts/spatial.py) · [校验脚本](scripts/check.mjs) · [数据格式与指标](DATA.md) |
+| 本地研究 | [CT 原图推理、十例回归与三例空间实验](research/README.md) |
 
 要从仓库内的掩膜重新生成空间数据，请安装 NumPy、SciPy 和 scikit-image，再运行 `python scripts/spatial.py` 和 `npm run check`。新增病例时，请记录公开来源、许可及测量口径，原始临床记录保留在仓库之外。
 

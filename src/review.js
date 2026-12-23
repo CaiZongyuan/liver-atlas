@@ -70,7 +70,7 @@ export function reviewPage(id, viewer) {
   const available = Object.keys(cases).filter((k) => cases[k].whole);
   return `<div class="review"><div class="lessonBar"><a href="${link("course")}">${icon("arrow-left")}${t("All chapters", "全部章节")}</a><div class="flex"><select id="case" aria-label="${t("Case", "病例")}">${available.map((k) => `<option value="${k}" ${k === id ? "selected" : ""}>${caseName(k)}</option>`).join("")}</select><button class="solid" id="printReview" disabled>${t("Print brief", "打印讨论单")}</button></div></div>
  ${switcher(id, "review")}<div class="eyebrow">${t("Case conference exercise", "多学科讨论演练")} · ${caseName(id)}</div><h1>${t("Preoperative review", "术前复核")}</h1>
- <p class="review-intro">${t("Select a reference label. Check the axial CT, then compare a segment-based exercise with the published preoperative remnant.", "选择一个参考标签，回看轴位 CT，再比较按肝段模拟的保留区与公开术前勾画。")}</p>
+ <p class="review-intro">${t("Select a reference label. Check the axial CT, then compare a segment-based exercise with the remnant reconstructed from postoperative imaging and/or pathology margins.", "选择一个参考标签，回看轴位 CT，再比较按肝段模拟的保留区与依据术后影像和／或病理切缘回顾性重建的保留区。")}</p>
  <div id="reviewLoading" role="status">${t("Loading case…", "正在载入病例…")}</div>
  <div class="review-body" hidden>
   <div class="review-grid">
@@ -186,7 +186,7 @@ export async function mountReview(id, signal) {
         t("Selected", "当前标签"),
       ],
       plan: [
-        t("Plan only", "仅原规划"),
+        t("Reference only", "仅参考区"),
         t("Simulation only", "仅模拟"),
         t("Both retained", "共同保留"),
         t("Selected", "当前标签"),
@@ -265,7 +265,7 @@ export async function mountReview(id, signal) {
       !r.hit ? t("No AI overlap", "AI 零覆盖") : "",
       r.overlaps.length ? t("Shared labels", "标签重叠") : "",
       r.portal + r.hepatic ? t("Vein overlap", "静脉交叠") : "",
-      r.planned ? t("Plan overlap", "规划交集") : "",
+      r.planned ? t("Reference overlap", "参考区交集") : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -329,7 +329,7 @@ export async function mountReview(id, signal) {
       r = rows[i];
     $("#labelTitle").textContent = t("Label ", "标签 ") + number(i);
     $("#issue").innerHTML =
-      `<b>${t("Overlap with retained regions", "与保留区的交集")}</b><p>${t("Published plan", "公开规划")} ${ml(r.planned)} mL · ${t("Simulation", "模拟")} ${ml(summary.perLabel[i])} mL</p><p>${question(i)}</p><a href="${link(`risk/${id}/${i + 1}`)}">${t("Trace nearby veins", "追踪邻近静脉")} ↗</a>`;
+      `<b>${t("Overlap with retained regions", "与保留区的交集")}</b><p>${t("Retrospective reference", "回顾性参考区")} ${ml(r.planned)} mL · ${t("Simulation", "模拟")} ${ml(summary.perLabel[i])} mL</p><p>${question(i)}</p><a href="${link(`risk/${id}/${i + 1}`)}">${t("Trace nearby veins", "追踪邻近静脉")} ↗</a>`;
   }
   function select(i) {
     state.index = i;
@@ -371,7 +371,7 @@ export async function mountReview(id, signal) {
   slider.oninput = paint;
   function volumesView() {
     const data = [
-      [t("Published plan", "原始术前规划"), c.rem, plannedUnion],
+      [t("Retrospective reference", "回顾性参考区"), c.rem, plannedUnion],
       [names[state.choice], summary.liver, summary.tumor],
     ];
     $("#remnantRows").innerHTML = data
@@ -381,8 +381,8 @@ export async function mountReview(id, signal) {
       )
       .join("");
     $("#volumeNote").textContent = t(
-      `Bars use reference liver volume (${ml(c.liver)} mL). After excluding the union of intrahepatic lesions, the simulation retains ${pct(summary.fraction)}. Overlap refers to preoperative geometry. The scan alone cannot establish postoperative residual disease or function.`,
-      `进度条以参考全肝 ${ml(c.liver)} mL 为分母。扣除肝内病灶并集后，模拟保留比例为 ${pct(summary.fraction)}。交集仅描述术前空间关系，不能据此推定术后残留或功能。`,
+      `Bars use reference liver volume (${ml(c.liver)} mL). After excluding the union of intrahepatic lesions, the simulation retains ${pct(summary.fraction)}. Overlap describes geometry on the preoperative CT. The scan alone cannot establish postoperative residual disease or function.`,
+      `进度条以参考全肝 ${ml(c.liver)} mL 为分母。扣除肝内病灶并集后，模拟保留比例为 ${pct(summary.fraction)}。交集仅描述术前 CT 上的空间关系，不能据此推定术后残留或功能。`,
     );
   }
   function duties() {
@@ -436,7 +436,7 @@ export async function mountReview(id, signal) {
           t("Label", "标签"),
           "mL",
           t("AI coverage", "AI 覆盖"),
-          t("Plan ∩ label", "规划交集"),
+          t("Reference ∩ label", "参考区交集"),
           t("Simulation ∩ label", "模拟交集"),
           t("Check", "复核点"),
         ],

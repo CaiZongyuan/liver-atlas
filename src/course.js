@@ -1,4 +1,5 @@
 import { t } from "./common.js";
+import { researchChapters, researchGuide } from "./chapters.js";
 export const curriculum = () => [
   [
     t("Reading and reconstruction", "阅片与重建"),
@@ -144,10 +145,12 @@ export const curriculum = () => [
       ],
     ],
   ],
+  [t("Research workshop", "从数据到实验"), researchChapters()],
 ];
 export const course = () => curriculum().flatMap(([, items]) => items);
 
 export function guide(id) {
+  if (researchChapters().some(([key]) => key === id)) return researchGuide(id);
   const block = (a, b, c, d) => `<h3>${t(a, b)}</h3><p>${t(c, d)}</p>`;
   switch (id) {
     case "slicer":
@@ -266,8 +269,8 @@ export function guide(id) {
         block(
           "Compare two definitions",
           "区分两种定义",
-          "The optional overlay shows a published preoperative remnant plan. Segment selection is an abstract volume exercise. The plan is a preoperative drawing, and liver function, margins, perfusion and drainage require separate evaluation.",
-          "可选叠加展示公开术前保留区。按段选择仅为体积练习，参考方案为术前勾画。肝功能、切缘、灌注和回流需要另行评估。",
+          "The overlay shows the remnant reconstructed on preoperative CT using postoperative imaging and/or pathology margins. Segment selection simulates volume. Liver function, margins, perfusion and drainage require separate evaluation.",
+          "叠加层展示依据术后影像和／或病理切缘在术前 CT 上回顾性重建的保留区。按段选择仅为体积练习。肝功能、切缘、灌注和回流需要另行评估。",
         )
       );
     case "compare":

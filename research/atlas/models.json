@@ -1,0 +1,11 @@
+{
+  "version": "2.14.0",
+  "liver_lesions": {
+    "591": "a9cd19c9199663152ace71a32b212b2d8846cff865f9f7654891ee71bf523194",
+    "297": "1e38e40356adc2706a662e365405a97f862d62a7da65f6bf81d025aee1b979ac"
+  },
+  "liver_vessels": {
+    "008": "5ee0c719698fc66835f6cafa85f50dafb1a0813afe4ce9beaa78fff8b705a32f",
+    "298": "3489323a4b759506ab46b489eb78b72142f2143aea6e6d828604d754bd7a9270"
+  }
+}

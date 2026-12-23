@@ -31,15 +31,19 @@ export function labPage(id, slug) {
     .join("")}</select></div>
  ${switcher(id, slug)}<h1>${title}</h1><div id="exercise" role="region" aria-label="${title}">${t("Loading case…", "正在载入病例…")}</div></div>`;
 }
-export async function loadScan(id) {
+export async function loadScan(id, needLabels = true) {
   const image = new Image();
   image.src = `./data/${id}.webp`;
   const [mask, marks] = await Promise.all([
     inflate(`${id}.mask`),
-    inflate(`${id}-labels.bits`),
+    needLabels ? inflate(`${id}-labels.bits`) : null,
     image.decode(),
   ]);
-  return { image, tags: new Uint16Array(mask), marks: new Uint8Array(marks) };
+  return {
+    image,
+    tags: new Uint16Array(mask),
+    marks: marks && new Uint8Array(marks),
+  };
 }
 export function sliceCanvas(c) {
   const [d, h, w] = c.shape;
@@ -56,7 +60,7 @@ export function wireSlice(update) {
 }
 export function paintSlice(c, scan, z, color) {
   const [, h, w] = c.shape,
-    ctx = $("#exercise .ct canvas").getContext("2d", {
+    ctx = $("#exercise .ct canvas, #lab .ct canvas").getContext("2d", {
       willReadFrequently: true,
     });
   $("#axial").value = z;
@@ -75,7 +79,7 @@ export function paintSlice(c, scan, z, color) {
   const im = ctx.getImageData(0, 0, w, h);
   for (let j = 0; j < w * h; j++) {
     const n = z * w * h + j,
-      col = color(scan.tags[n], scan.marks[n], j % w, Math.floor(j / w));
+      col = color(scan.tags[n], scan.marks?.[n], j % w, Math.floor(j / w), n);
     if (!col) continue;
     for (let k = 0; k < 3; k++)
       im.data[j * 4 + k] =
