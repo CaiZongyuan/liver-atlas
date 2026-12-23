@@ -173,6 +173,17 @@ python -m research.atlas native --python <model-python> --case case011 --task li
 
 九组方案的保留侧均有病灶标签体素。以 02 球体为例，保留 93.9% 全肝体积的同时仍有 16.13 mL 的标签交集。几何指标仅用于研究，不能推断功能、缺血、病理切缘或术后残留。TCIA FLR 由术后影像和／或病理切缘回顾性重建，仅用于计算区域 Dice。[原始数据论文](https://doi.org/10.1038/s41597-024-02981-2)
 
+### E02–03 中心线对照
+
+在装有 Slicer-Liver、VMTK 的 Slicer 5.11.0-2026-05-11（bdb27c2）中执行下列脚本。环境变量 ATLAS_DATA 指向 public/data，ATLAS_RUN 指向 spatial 输出。下方两条命令分别在 Slicer 和实验环境执行。
+
+~~~sh
+Slicer --no-main-window --python-script research/slicer_check.py
+python research/export.py runs/<008-run> runs/<591-run> --spatial runs/<spatial-run>
+~~~
+
+每套参考图选最长边，提取同一连通分量的等值面，平滑 15 次，端点吸附至表面。VMTK 用 1/R 代价生成中心线。六条路径按病例顺序的双向采样点 HD95（PV/HV，mm）为 0.92/1.02、1.29/62.39、2.03/3.32。02 的 HV-1 端点相距 66.27 mm，VMTK 返回 1.47 mm，未覆盖目标路径。这项实验验证指定路径，未覆盖全部解剖分支。E03 从每个原始标签到中心线离散样点查询最近三条图边。
+
 ## 复现边界
 
 VSNet 仓库提供模型定义与重标注压缩包，本次未定位可直接执行的训练流程或已发布的推理 checkpoint。独立 PV/HV 模型、第二种中心线、人工修正对照、独立区域真值、Slicer-Liver 曲面与切除图对照、全队列原图推理和 Pages 新课仍待验证。本地复核页保存在 runs。[VSNet 检查版本](https://github.com/XXYZB/VSNet/tree/e3cf051935e086f682241c1c2d223010c8c9ec9c)

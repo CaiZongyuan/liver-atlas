@@ -112,6 +112,8 @@ function lesson(slug, idx, id) {
   const lessons = course(),
     [_, name, sub] = lessons[idx];
   const limited = [
+    "graph",
+    "branches",
     "segments",
     "plan",
     "compare",
@@ -139,7 +141,8 @@ async function render() {
     idx = course().findIndex((a) => a[0] === slug);
   const id =
     Object.hasOwn(cases, selected) &&
-    (["veins", "lesions", "grid", "arena"].includes(slug) || cases[selected].whole)
+    (["veins", "lesions", "grid", "arena"].includes(slug) ||
+      cases[selected].whole)
       ? selected
       : "case01";
   const station = stations().find(([k]) => k === slug && k !== "review");
@@ -175,6 +178,11 @@ async function render() {
   if ($("#csv")) $("#csv").onclick = download;
   if (slug === "course") return mountCatalog(signal);
   if (part === "e00") return mountExperiment(slug);
+  if (["graph", "branches"].includes(slug)) {
+    const { mountGeometry } = await import("./geometry.js");
+    if (!signal.aborted) return mountGeometry(slug, id, viewer, signal);
+    return;
+  }
   if (["grid", "arena"].includes(slug)) {
     const { mountArena } = await import("./arena.js");
     if (!signal.aborted) return mountArena(slug, id, signal);

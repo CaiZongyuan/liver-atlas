@@ -108,7 +108,7 @@ export async function createViewer(host, id, mode, signal, sync) {
     objects.cursor = ring;
     model.add(ring);
   }
-  const overlay = ["risk", "dual"].includes(mode)
+  const overlay = ["risk", "dual", "graph"].includes(mode)
     ? overlays(model, center)
     : null;
   let pitch = 0.12,
@@ -185,6 +185,16 @@ export async function createViewer(host, id, mode, signal, sync) {
         ring.quaternion.copy(model.quaternion).invert();
         ring.visible = true;
       }
+    } else if (mode === "graph") {
+      show("liver", colors.liver, 0.13, 2);
+      show("tumor", colors.tumor, 0.76, 2);
+      if (opt.system)
+        show(
+          opt.system.toLowerCase(),
+          colors[opt.system.toLowerCase()],
+          0.22,
+          1,
+        );
     } else if (mode === "risk") {
       show("liver", colors.liver, 0.15, 2);
       show("pv", colors.pv, opt.tree === "portal" ? 0.5 : 0.07, 1);
@@ -272,6 +282,12 @@ export async function createViewer(host, id, mode, signal, sync) {
       ),
       camera,
     );
+    if (mode === "graph") {
+      ray.params.Line.threshold = 2;
+      const hit = ray.intersectObjects(overlay.paths(), false)[0];
+      if (hit) active.onPick(hit.object.userData.edge, hit.index);
+      return;
+    }
     const targets = Object.entries(objects).filter(([key]) =>
       key.startsWith("L"),
     );

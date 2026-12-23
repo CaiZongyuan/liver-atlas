@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
 from atlas.dicom import check
 from atlas.infer import digest
@@ -59,6 +60,39 @@ def arena(old, new):
         write_json(f'{case}-models.json', dict(mode='auto', targets=targets, models=models, peak=peak))
 
 
+def graph_bundle(run):
+    cases = json.loads((DATA / 'cases.json').read_text())
+    for case in ['case01', 'case02', 'case03']:
+        folder = run / case
+        meta = cases[case]
+        spacing = np.array(meta['sp'])
+        labels = np.frombuffer(gzip.decompress((DATA / (case + '-labels.bits')).read_bytes()), 'u1').reshape(meta['shape'])
+        reference = json.loads((folder / 'slicer.json').read_text())
+        systems = {}
+        for system in ['PV','HV']:
+            tree = json.loads((folder / (system + '.json')).read_text())
+            check(tree['mode'] == 'reference' and not tree['directed'], 'unexpected graph source')
+            edges = tree['edges']
+            query = []
+            for i in range(len(meta['lesions'])):
+                points = np.argwhere(labels & (1 << i))
+                index = cKDTree(points * spacing)
+                nearest = []
+                for j, edge in enumerate(edges):
+                    distance, target = index.query(edge['kji'] * spacing)
+                    step = int(distance.argmin())
+                    nearest.append(dict(edge=j, step=step, distanceMm=round(float(distance[step]), 3),
+                                        target=points[target[step]].tolist()))
+                query.append(sorted(nearest, key=lambda row: row['distanceMm'])[:3])
+            for edge in edges:
+                del edge['polylineMm']
+                edge['radiusMm'] = np.round(edge['radiusMm'], 3).tolist()
+            vmtk = reference[system]
+            vmtk['xyzMm'] = np.round(vmtk['xyzMm'], 3).tolist()
+            systems[system] = dict(tree=tree, vmtk=vmtk, nearest=query)
+        write_json(case + '-graph.json', systems)
+
+
 def manifest():
     files = {p.name: digest(p) for p in sorted(OUT.iterdir()) if p.name != 'manifest.json'}
     write_json('manifest.json', dict(version=2, dataset='TCIA CRLM', source='https://doi.org/10.7937/QXK2-QG03',
@@ -70,7 +104,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('old', type=Path)
     parser.add_argument('new', type=Path)
+    parser.add_argument('--spatial', type=Path)
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     arena(args.old, args.new)
+    if args.spatial:
+        graph_bundle(args.spatial)
     manifest()

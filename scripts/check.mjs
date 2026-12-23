@@ -18,7 +18,10 @@ assert.deepEqual(
     .sort(),
 );
 for (const [name, hash] of Object.entries(manifest.sha256)) {
-  assert.match(name, /^case(0[1-9]|10)-models.(json|bits)$/);
+  assert.match(
+    name,
+    /^(case(0[1-9]|10)-models\.(json|bits)|case0[123]-graph\.json)$/,
+  );
   const src = readFileSync(v2 + name);
   assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
   if (name.endsWith(".json"))
@@ -59,6 +62,53 @@ for (const name of readdirSync(folder)) {
 }
 for (const [id, c] of Object.entries(cases)) {
   const data = gunzipSync(readFileSync(folder + id + ".mask"));
+  if (c.whole) {
+    const graphs = JSON.parse(readFileSync(v2 + id + "-graph.json"));
+    for (const [name, bit] of [
+      ["PV", 2],
+      ["HV", 4],
+    ]) {
+      const { tree, nearest, vmtk } = graphs[name];
+      assert.equal(tree.mode, "reference");
+      assert.equal(tree.directed, false);
+      assert.equal(tree.system, name);
+      const nodes = new Map(tree.nodes.map((n) => [n.id, n.kji]));
+      const [, h, w] = c.shape;
+      const voxel = ([z, y, x]) => {
+        assert.ok(
+          z >= 0 && z < c.shape[0] && y >= 0 && y < h && x >= 0 && x < w,
+        );
+        return data.readUInt16LE(2 * ((z * h + y) * w + x));
+      };
+      tree.edges.forEach((e, i) => {
+        assert.equal(e.id, name + "-" + (i + 1));
+        assert.deepEqual(nodes.get(e.source), e.kji[0]);
+        assert.deepEqual(nodes.get(e.target), e.kji.at(-1));
+        assert.equal(e.radiusMm.length, e.kji.length);
+        let length = 0;
+        e.kji.forEach((p, j) => {
+          assert.ok(voxel(p) & bit);
+          if (!j) return;
+          const step = p.map((v, d) => Math.abs(v - e.kji[j - 1][d]));
+          assert.equal(Math.max(...step), 1);
+          length += Math.hypot(...step.map((v, d) => v * c.sp[d]));
+        });
+        assert.ok(Math.abs(e.lengthMm - length) < 1e-5);
+      });
+      assert.ok(tree.edges.some((e) => e.id === vmtk.id));
+      for (const group of nearest)
+        for (const item of group) {
+          assert.ok(voxel(item.target) & 8);
+          const p = tree.edges[item.edge].kji[item.step];
+          assert.ok(
+            Math.abs(
+              Math.hypot(...p.map((v, d) => (v - item.target[d]) * c.sp[d])) -
+                item.distanceMm,
+            ) < 0.001,
+          );
+        }
+    }
+  }
   const labels = gunzipSync(readFileSync(v2 + id + "-models.bits"));
   const arena = JSON.parse(readFileSync(v2 + id + "-models.json"));
   assert.equal(arena.mode, "auto");

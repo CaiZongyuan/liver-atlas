@@ -101,6 +101,8 @@ export function catalog(selected) {
   const practice = {
     grid: "slicer",
     arena: "lesions",
+    graph: "veins",
+    branches: "reconstruct",
     challenge: "slicer",
     risk: "veins",
     dual: "plan",

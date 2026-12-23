@@ -47,6 +47,7 @@ export function overlays(model, center) {
     );
     path.renderOrder = order;
     group.add(path);
+    return path;
   }
   let last = null,
     cursor,
@@ -57,7 +58,23 @@ export function overlays(model, center) {
     if (last !== info) {
       clear();
       last = info;
-      if (info.path) {
+      if (info.edges) {
+        info.edges.forEach((points, index) => {
+          const selected = index === info.index;
+          const color = selected
+            ? 0x087f70
+            : info.crossed?.has(index)
+              ? 0xd9413e
+              : 0x343b54;
+          const path = line(points, color, selected ? 6 : 3);
+          path.userData.edge = index;
+          if (selected) dots(points, color, 4, 6);
+        });
+        if (info.comparison) line(info.comparison, 0xc14285, 8);
+        if (info.surface) dots(info.surface, 0x21766c, 2, 2, 0.35);
+        if (info.pair) line(info.pair, 0xdd8212, 7);
+        cursor = dots([info.point], 0xffbf36, 10, 10);
+      } else if (info.path) {
         line(info.path, 0x183539, 4);
         dots(info.path, 0x163739, 2, 4);
         dots(info.missing, 0xd9413e, 4, 5);
@@ -73,7 +90,9 @@ export function overlays(model, center) {
         bridge = dots(info.cross, 0x932043, 4, 4, 0.88);
       }
     }
-    if (info.path) {
+    if (info.edges) {
+      cursor.position.copy(info.current).sub(info.point);
+    } else if (info.path) {
       cursor.position.copy(info.path[info.step]).sub(info.path[0]);
       cursor.visible = info.trace;
     } else {
@@ -81,5 +100,10 @@ export function overlays(model, center) {
       if (bridge) bridge.visible = info.visible;
     }
   }
-  return { update, clear };
+  return {
+    update,
+    clear,
+    paths: () =>
+      group.children.filter((obj) => obj.userData.edge !== undefined),
+  };
 }

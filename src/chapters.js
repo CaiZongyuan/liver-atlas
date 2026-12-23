@@ -20,9 +20,83 @@ export const researchChapters = () => [
       "把两套模型放在相同的十例 CT 上，分别检验检出和边界。",
     ),
   ],
+  [
+    "graph",
+    t("E02 · Build a vascular graph", "E02 · 从血管掩膜走到分支图"),
+    t(
+      "Trace a line through a vessel and test two centerline methods.",
+      "沿着血管走一遍，找出两种中心线算法在哪一步分开。",
+    ),
+  ],
+  [
+    "branches",
+    t("E03 · Find nearby branches", "E03 · 哪条分支离病灶最近？"),
+    t(
+      "Locate the closest pair of points and distinguish wall distance from centerline distance.",
+      "找到一对最近点，分清到血管掩膜和到中心线的距离。",
+    ),
+  ],
 ];
 
 const guides = {
+  graph: [
+    [
+      "Thin a tube",
+      "把一根管子变成线",
+      "Imagine a filled 5 × 5 square repeated across seven slices. Peel off its outer ring on each slice. Repeat. What remains is a column of seven points. The Lee algorithm tests local connectivity as it thins a volume. The blue vessel cross-section in the CT gives the starting mask. The highlighted dots show samples on one surviving edge.",
+      "想象七张连续的切片，每一张都涂满同一个 5 × 5 方块。先擦去方块的外圈，剩下 3 × 3，再擦一圈，只余一个点。七张合起来就是一条线。碰到分叉，直接擦可能把细枝擦断。Lee 细化算法删除体素时会检查局部连通性。蓝色截面是起点，亮色的点是最后留下的一条边。",
+    ],
+    [
+      "Count neighbors",
+      "用邻居数命名节点",
+      "A point has up to 26 neighbors. One suggests an endpoint, two a through path, three or more a junction. Compress chains of degree two into one edge. A ring with no junction needs an anchor. If a Y splits into three arms, how many edges survive? Three, even if you double the number of samples per arm.",
+      "从一个点出发，数周围最多 26 个邻居。只有一个通常是端点，两个可以继续往前，三个以上可能遇到了分叉。把中途只有两个邻居的点串成一条边。纯环没有分叉，需要保留一个锚点。试着画一个 Y，每条臂的采样数翻倍，压缩之后依然只有三条边。",
+    ],
+    [
+      "Walk in millimeters",
+      "算一步有多长",
+      "Move the sample slider. The 3D dot and axial slice follow the same KJI point. A diagonal move of one slice and one column at 5 and 0.8 mm costs √(25 + 0.64) ≈ 5.06 mm. Add all the steps. The local radius comes from the closest background voxel center. The direction of the slider is just the order of storage.",
+      "拖动沿图边滑块，观察三维黄点和轴位图是否跟着同一个 KJI 移动。假如层距是 5 mm、列距是 0.8 mm，一步同时跨一层一列，就走了 √(25 + 0.64) ≈ 5.06 mm。沿路累加得到长度。当前半径取到最近背景体素中心的距离。滑块方向只反映存储顺序。",
+    ],
+    [
+      "Test a necessary condition",
+      "用直线距离抓住一次失败",
+      "For the longest Lee edge in each reference system, project its endpoints to the vessel surface. VMTK favors paths through wide interiors using a 1/R cost. Switch to Case 02, hepatic veins. The Lee endpoints are 66.27 mm apart, but the returned line measures only 1.47 mm. It cannot span the original endpoints. Check the magenta result before using its radius.",
+      "每棵参考图选最长的 Lee 边，将两端投到血管表面。VMTK 用 1/R 作为代价，偏好管腔较宽的路径。换到病例 02 的肝静脉，原端点直线距离 66.27 mm，紫色路径却只有 1.47 mm。它显然没走完这段路。再看半径表，想想为什么此时比较两条线的平均粗细会误导你。",
+    ],
+    [
+      "Keep a record of breaks",
+      "把断裂记录下来",
+      "Switch between PV and HV. Each disconnected component gets its own identity. A tiny bridge can merge components and introduce a cycle. A diagonal contact can also create a triangle. Check adjacent slices before joining paths. These graphs come from reviewed reference masks. Anatomical roots and flow are unknown.",
+      "切换门静脉和肝静脉，观察连通分量数。一个细小的桥可能合并两团血管，也可能绕出一个环。斜角接触甚至会生成三角环。逐层核对再判断是否应该连接。这里使用公开参考掩膜，解剖根节点和真实血流方向未知。",
+    ],
+  ],
+  branches: [
+    [
+      "Ask a precise question",
+      "先把问题问准",
+      "Take a tube of radius 4 mm and a point 6 mm from its axis. For a straight circular tube, its wall is about 2 mm away. The nearest centerline and the nearest wall can belong to different branches. This exercise measures distances to sampled axes. The vessel map in case practice measures distances to labeled voxels.",
+      "一根半径 4 mm 的直管，某点到管轴 6 mm。假设截面为圆，点到管壁大约只有 2 mm。再在旁边放一根更细的管子，最近的轴和最近的壁就可能属于两条不同的分支。本课量到中心线采样点，病例演练的血管地图则量到血管标注体素。",
+    ],
+    [
+      "Find the closest pair",
+      "把两组点配起来",
+      "List every voxel center of one label, then the samples on one edge. Compute the distance between each pair in millimeters and take the minimum. A k-d tree speeds up this search. Repeat for every edge, sort by distance and keep the first three.",
+      "列出某个病灶标签的全部体素中心，再列出一条图边的采样点。逐对计算毫米距离，取最小值。点很多时，用 k-d 树查找最近邻节省时间。对每条边重复这个过程，排序，留下前三名。",
+    ],
+    [
+      "Check both slices",
+      "回到两个端点",
+      "Choose a label, then click a distance. The yellow ring marks the centerline sample. Jump to the label point and compare slice numbers. If they differ, a ruler on one axial image misses part of the separation. Rotate the liver to see the joining segment.",
+      "选择标签，再点一条距离记录。黄圈定位到中心线采样点，点「查看标签近点」会跳到另一端的层面。两端层号不同，单张轴位图上的尺子就会少算一个方向。转动肝脏，在三维里找到连接两点的线段。",
+    ],
+    [
+      "Try a counterexample",
+      "想一想反例",
+      "Several edges can share the same junction and therefore the same minimum. Equal values can describe one shared point. A zero only records coincidence on this grid. To investigate uncertainty, move one sample along the branch and compare the local radius and slice spacing.",
+      "几条边可以共用同一个分叉点，于是最近距离完全相同。三条同距记录可能只对应同一个位置。零距离只说明采样位置重合。沿着分支挪一个点，对比半径和层距，再思考把距离写到小数点后两位是否代表同等测量精度。",
+    ],
+  ],
   grid: [
     [
       "Start with a single number",
