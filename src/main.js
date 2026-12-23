@@ -112,6 +112,9 @@ function lesson(slug, idx, id) {
   const lessons = course(),
     [_, name, sub] = lessons[idx];
   const limited = [
+    "surfaces",
+    "resectogram",
+    "synthesis",
     "regions",
     "graph",
     "branches",
@@ -179,6 +182,11 @@ async function render() {
   if ($("#csv")) $("#csv").onclick = download;
   if (slug === "course") return mountCatalog(signal);
   if (part === "e00") return mountExperiment(slug);
+  if (["surfaces", "resectogram", "synthesis"].includes(slug)) {
+    const { mountPlanning } = await import("./planning.js");
+    if (!signal.aborted) return mountPlanning(slug, id, viewer, signal);
+    return;
+  }
   if (["graph", "branches", "regions"].includes(slug)) {
     const { mountGeometry } = await import("./geometry.js");
     if (!signal.aborted) return mountGeometry(slug, id, viewer, signal);

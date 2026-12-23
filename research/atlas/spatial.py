@@ -3,6 +3,8 @@ import json
 
 import numpy as np
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
+from .surface import controls, distances, heights, sample, reslice
 
 from .dicom import check
 from .graph import classify_edges, graph, territories
@@ -31,6 +33,13 @@ def plan(liver, segments, labels, flr, spacing, trees, surface):
     removed = np.zeros_like(liver)
     if surface['type'] == 'segments':
         removed = liver & np.isin(segments, surface['ids'])
+    elif surface['type'] == 'bezier':
+        lattice = surface['controlsMm']
+        k, j = np.indices(liver.shape[:2])
+        x = heights(lattice, j * spacing[1], k * spacing[0])
+        removed = liver & (np.arange(liver.shape[2]) * spacing[2] <= x[:, :, None])
+        fine = cKDTree(sample(lattice, 0.5).reshape(-1, 3))
+        coarse = cKDTree(sample(lattice, 1).reshape(-1, 3))
     else:
         points = np.argwhere(liver)
         removed[tuple(points.T)] = signed_mm((points * spacing)[:, ::-1], surface) >= 0
@@ -44,10 +53,18 @@ def plan(liver, segments, labels, flr, spacing, trees, surface):
             continue
         mask = original & liver
         margin = None
+        evidence = {}
         if surface['type'] != 'segments' and mask.any():
             xyz = (np.argwhere(mask) * spacing)[:, ::-1]
-            margin = float(signed_mm(xyz, surface).min())
-        by_label.append(dict(label=index + 1, signedMinMm=margin,
+            if surface['type'] == 'bezier':
+                values, nearest = distances(lattice, xyz, fine)
+                margin = float(values.min())
+                approx, _ = distances(lattice, xyz, coarse)
+                evidence = dict(surfacePointMm=nearest[values.argmin()].tolist(),
+                                samplingDeltaMm=abs(float(approx.min()) - margin))
+            else:
+                margin = float(signed_mm(xyz, surface).min())
+        by_label.append(dict(label=index + 1, signedMinMm=margin, **evidence,
                              retainedMl=np.count_nonzero(mask & retained) * unit,
                              outsideLiverMl=np.count_nonzero(original & ~liver) * unit))
     metrics = dict(surface=surface, liverMl=np.count_nonzero(liver) * unit,
@@ -88,7 +105,11 @@ def experiment(folder, bits, labels, spacing):
     target = (np.array(ndi.center_of_mass((labels & 1) > 0)) * spacing)[::-1]
     surfaces = [dict(type='segments', ids=[5, 6, 7, 8]),
                 dict(type='plane', pointMm=center.tolist(), normal=[-1, 0, 0]),
-                dict(type='sphere', pointMm=target.tolist(), radiusMm=30)]
+                dict(type='sphere', pointMm=target.tolist(), radiusMm=30),
+                dict(type='bezier', controlsMm=controls(bits.shape, spacing, center[0], 32))]
+    for kind, bend in [('plane', 0), ('bezier', 32)]:
+        lattice = controls(bits.shape, spacing, center[0], bend)
+        np.save(folder / (kind + '-uv.npy'), reslice(lattice, bits, spacing))
     for surface in surfaces:
         summary, removed, retained = plan(liver, segments, labels, (bits & 16) > 0, spacing, trees, surface)
         np.savez_compressed(folder / (surface['type'] + '.npz'), removed=removed, retained=retained)

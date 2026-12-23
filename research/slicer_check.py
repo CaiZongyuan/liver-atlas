@@ -106,6 +106,41 @@ def compare_territory(liver, spacing, folder):
     return dict(edges=[e['id'] for e in seeds], voxels={k: int(v.sum()) for k, v in masks.items()})
 
 
+def volumetry(folder, liver, spacing):
+    import LiverVolumetry
+    plans = json.loads((folder / 'metrics.json').read_text())['spatial']['plans']
+    xyz = (np.argwhere(liver) * spacing)[:, ::-1]
+    results = {}
+    for spec in plans:
+        kind = spec['surface']['type']
+        if kind not in ('plane', 'bezier'):
+            continue
+        grid = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLLabelMapVolumeNode')
+        slicer.util.updateVolumeFromArray(grid, liver.astype('i2'))
+        grid.SetSpacing(*spacing[::-1])
+        patch = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLMarkupsBezierSurfaceNode')
+        patch.CreateDefaultDisplayNodes()
+        pts = vtk.vtkPoints()
+        for x, y, z in plans[-1]['surface']['controlsMm']:
+            if kind == 'plane':
+                x = spec['surface']['pointMm'][0]
+            pts.InsertNextPoint(x, y, z)
+        patch.SetControlPointPositionsWorld(pts)
+        cuts = vtk.vtkCollection()
+        cuts.AddItem(patch)
+        roi = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLMarkupsFiducialNode')
+        for frac, label in [(0.8, 'retained'), (0.2, 'removed')]:
+            x0 = np.quantile(xyz[:, 0], frac)
+            candidates = xyz[np.abs(xyz[:, 0] - x0) <= spacing[2]]
+            pos = candidates[np.linalg.norm(candidates - candidates.mean(axis=0), axis=1).argmin()]
+            roi.AddControlPoint(vtk.vtkVector3d(*pos), label)
+        table = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLTableNode')
+        LiverVolumetry.LiverVolumetryLogic().computeVolume(grid, grid, None, table, roi, cuts)
+        results[kind] = {table.GetTable().GetValue(i, 0).ToString():
+                         float(table.GetTable().GetValue(i, 3).ToString()) for i in range(2)}
+    return results
+
+
 def run():
     root = Path(os.environ['ATLAS_RUN'])
     data = Path(os.environ['ATLAS_DATA'])
@@ -117,6 +152,7 @@ def run():
         bits = np.frombuffer(gzip.decompress((data / (case + '.mask')).read_bytes()), '<u2').reshape(meta['shape'])
         result = dict(slicer=slicer.app.applicationVersion, revision=slicer.app.repositoryRevision)
         result['territory'] = compare_territory(bits & 1 > 0, spacing, folder)
+        result['volumetry'] = volumetry(folder, bits & 1 > 0, spacing)
         for name, bit in [('PV', 2), ('HV', 4)]:
             tree = json.loads((folder / (name + '.json')).read_text())
             result[name] = compare_line((bits & (1 | bit)) == (1 | bit), spacing, tree)

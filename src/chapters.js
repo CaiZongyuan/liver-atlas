@@ -44,9 +44,111 @@ export const researchChapters = () => [
       "把一条种子平移 2 mm，逐层查看哪些体素改变归属。",
     ),
   ],
+  [
+    "surfaces",
+    t("E05 · Compare cuts in millimeters", "E05 · 用毫米定义切除边界"),
+    t(
+      "Classify one voxel, then compare all four removal masks.",
+      "先判断一个体素在哪一侧，再比较四种切除范围。",
+    ),
+  ],
+  [
+    "resectogram",
+    t("E06 · Unfold the cut surface", "E06 · 把曲面展开，点回原图"),
+    t(
+      "Use one point to connect a map, the axial slice and the 3D model.",
+      "点一个位置，把展开图、轴位切片和三维肝脏对齐。",
+    ),
+  ],
+  [
+    "synthesis",
+    t("E07 · Audit a complete case", "E07 · 独立复核一例研究结果"),
+    t(
+      "Follow one case from segmentation errors to geometry, then print a one-page review.",
+      "沿着一个病例从预测误差查到切除几何，打印一页研究复核单。",
+    ),
+  ],
 ];
 
 const guides = {
+  surfaces: [
+    [
+      "Start with a plane",
+      "从一张平面开始",
+      "Pick a point on a sheet and a normal pointing into the removed side. Subtract the point from each voxel center and take the dot product with the unit normal. A nonnegative result means removal. Here the plane passes through the liver centroid and the normal points toward decreasing X. Follow the orange region through the stack.",
+      "在一张纸上定一个点，再画一根指向切除侧的垂直箭头。用体素中心减去这个点，与单位箭头做点积。结果大于或等于零就移除。这里平面经过全肝质心，箭头沿局部 X 减小的方向。拖动层号，看看橙色区域怎样穿过肝脏。",
+    ],
+    [
+      "Bend the sheet",
+      "把纸弯起来",
+      "Place four rows of four control points over the sheet. Keep the rim fixed. Move the four middle points 32 mm along X. At the midpoint the cubic Bernstein weights are 1/8, 3/8, 3/8, 1/8. The displaced points carry 6/8 of the weight in each direction. Predict the bend. It is 32 × (6/8)² = 18 mm.",
+      "把 16 个控制点排成四行四列。外圈固定，中间四个点沿 X 方向移动 32 mm。猜一下正中央会鼓起多高。三次贝塞尔曲线在中点的四个权重是 1/8、3/8、3/8、1/8。中间两项合计 6/8，两个方向各乘一次，最后是 32 × (6/8)² = 18 mm。保持同一层切换平面与曲面，检查颜色向哪边扩展。",
+    ],
+    [
+      "Account for every voxel",
+      "从体积守恒检查实现",
+      "Our height field has one X at every Y,Z. We reject folded lattices. The native voxel partition must satisfy retained + removed = liver. The 3D dots sample the mask boundary. The Slicer-Liver check uses two interior seeds. Sum its two volumes. A nonzero remainder tells you how much tissue that procedure did not assign.",
+      "给定 Y、Z，这张曲面只返回一个 X。代码拒绝折返的控制网格。每个肝内体素都要分到一侧，因此保留量加切除量等于全肝体积。三维点云只抽样显示掩膜边界。Slicer-Liver 对照使用两侧各一个内部种子。把它返回的两个体积相加，再从全肝中减掉，看看有多少体素未被这两个种子覆盖。",
+    ],
+    [
+      "Try a local cut",
+      "试着只移除局部",
+      "The 30 mm sphere is centered on label 1. In Case 02 it retains almost 94% of the liver. How much of the target union remains? Change the label selector. For planes, spheres and the curved sheet, a negative signed minimum means at least one sampled label voxel lies on the retained side. The slider changes the comparison threshold only.",
+      "球形方案以参考标签 1 的质心为中心，半径 30 mm。病例 02 保留了接近 94% 的肝脏，同时保留侧还有多少病灶并集？逐个切换标签看。平面、球体和曲面下，带符号最小距离为负表示至少一个肝内标签体素中心位于保留侧。拖动阈值只改变比较基准。曲面距离使用 0.5 mm 采样，几何量不能确定病理切缘。",
+    ],
+  ],
+  resectogram: [
+    [
+      "Choose two coordinates",
+      "先给曲面编地址",
+      "Each row of this map is one axial slice K. Each column is a CT row J. The cut supplies the missing column I. The map starts at K=0,J=0. Click inside the colored region, then read KJI below. The CT ring is at the nearest column center.",
+      "展开图每一行对应轴位层 K，每一列对应 CT 的行 J。还缺一个列号 I，正好由切除面提供。未镜像时左上角是 K=0、J=0。点彩色区域，记下图下方的 KJI，再看 CT 白线上的圆圈。圆圈落在最接近曲面的体素列中心。",
+    ],
+    [
+      "Rebuild a distance map",
+      "亲手想一遍距离图的算法",
+      "For each surface point compute the nearest labeled voxel center in millimeters. Repeat for the lesion union, portal and hepatic vessels. The colors saturate at 30 mm. The readout uses distances quantized to 0.01 mm. Actual resolution depends on voxel spacing. Black samples fall outside the liver.",
+      "把曲面上的一点换成毫米坐标，找到距离它最近的病灶标签体素中心，写下距离。对整张图重复，再把查询对象换成门静脉和肝静脉。颜色在 30 mm 饱和，读数按 0.01 mm 存储。实际分辨能力受体素间距影响。黑色表示对应采样落在肝外。",
+    ],
+    [
+      "Check the mirror",
+      "用镜像做一次单元测试",
+      "Click a red point and note its KJI and distance. Flip the horizontal display. A column J now appears at height − 1 − J. The marked anatomy, address and distance must stay fixed. Click the CT to choose a different row on this slice, or select the 3D sheet. Switch to the curved cut. Only I should change for a fixed K,J.",
+      "点一个红色位置，记下 KJI 和距离。打开水平镜像，J 会显示在「总列数减一再减 J」的位置。圆圈应跟着翻转，解剖位置、地址和距离保持不变。点 CT 可选中本层另一行，点三维曲面可以改选采样点。固定 K、J 切换到曲面，预测哪个下标会变。",
+    ],
+    [
+      "Interpret the projection",
+      "理解展开的代价",
+      "The axes are sample indices. Stretching a curved patch onto a regular grid changes apparent area. Use the volume table for volume comparisons. The red 3D points mark sampled transitions along graph edges. Multiple transitions on one edge count once.",
+      "图的横纵轴是采样下标。弯曲的表面铺成规则方格后，面积比例会改变。比较体积时请回到体素统计表。三维红点标记图边上两侧状态发生变化的位置。同一条边穿过边界多次，跨界边仍只计一次。",
+    ],
+  ],
+  synthesis: [
+    [
+      "Write down a prediction",
+      "先写下你的预测",
+      "Start with Case 01. Before looking at the table, predict which plan will retain the most tissue. Pick the sphere, then S5–8. Check the target intersection on the retained side. Would you still rank the plans in the same order if that were your first measurement?",
+      "从病例 01 开始。先别看表，写下你认为保留量最大的方案。依次点球体和 S5–8。观察保留侧的病灶交集。假如先比较这一列，原先的排序还成立吗？",
+    ],
+    [
+      "Trace the evidence",
+      "沿着证据链往回走",
+      "Review the two automatic Dice and HD95 scores. E01 lets you inspect each error and export a separate edit log. Here the plans use reference masks and the adjusted segment map. Neither automatic prediction feeds these volume estimates. Replacing one mask would require recomputing the whole chain.",
+      "查看两项自动模型的 Dice 和 HD95。回到 E01 可以逐项复核错误，另存修正记录。本页几何计算使用参考掩膜和经过参考肝校正的肝段。两套自动预测只用于评价。假如用其中一套预测替代参考输入，需要重新计算哪些下游结果？",
+    ],
+    [
+      "Change a denominator",
+      "换一次分母",
+      "On the same plan compare retained volume divided by whole-liver volume with retained non-tumour volume divided by total non-tumour volume. Overlapping labels are counted once. Read the unknown PV and HV volumes separately. An uncertain region can occur in both layers. Adding them would double count tissue.",
+      "同一方案先算保留区除以全肝，再从分子和分母各自扣掉所在区域的肝内病灶并集。重叠标签只扣一次。分别读出门静脉和肝静脉的未知体积。同一块组织可能在两层都未知，把两列直接相加会重复计算。",
+    ],
+    [
+      "Make the result auditable",
+      "交给另一个人复算",
+      "Print the one-page comparison and save the JSON. Ask a second reader to check the case, source masks, grid, excluded volume and crossed edges. A retrospective remnant is a comparison region. Functional reserve, alternative drainage, arterial anatomy and bile ducts remain unknown.",
+      "打印一页对照表并保存 JSON。请另一位读者核对病例、掩膜来源、网格、扣除量和跨界图边。TCIA 保留区根据术后影像和／或病理切缘回顾性重建，只作几何对照。肝功能储备、替代引流、动脉与胆道情况仍然未知。",
+    ],
+  ],
   regions: [
     [
       "Three labels at one point",

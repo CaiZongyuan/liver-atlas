@@ -20,7 +20,7 @@ assert.deepEqual(
 for (const [name, hash] of Object.entries(manifest.sha256)) {
   assert.match(
     name,
-    /^(case(0[1-9]|10)-models\.(json|bits)|case0[123]-(graph\.json|regions\.(json|bits)))$/,
+    /^(case(0[1-9]|10)-models\.(json|bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
   );
   const src = readFileSync(v2 + name);
   assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
@@ -64,6 +64,65 @@ for (const [id, c] of Object.entries(cases)) {
   const data = gunzipSync(readFileSync(folder + id + ".mask"));
   if (c.whole) {
     const graphs = JSON.parse(readFileSync(v2 + id + "-graph.json"));
+    const reportPlans = JSON.parse(readFileSync(v2 + id + "-plans.json"));
+    assert.equal(reportPlans.mode, "reference");
+    assert.equal(reportPlans.distanceScaleMm, 0.01);
+    const masks = gunzipSync(readFileSync(v2 + id + "-plans.bits"));
+    assert.equal(masks.length, data.length / 2);
+    const [depth, height, width] = c.shape;
+    assert.equal(reportPlans.plans.length, 4);
+    reportPlans.plans.forEach((p, idx) => {
+      let retained = 0,
+        removed = 0,
+        target = 0;
+      for (let n = 0; n < masks.length; n++) {
+        const tag = data[2 * n];
+        if (!(tag & 1)) {
+          if (masks[n]) throw Error("plan outside liver");
+          continue;
+        }
+        if (masks[n] & (1 << idx)) removed++;
+        else {
+          retained++;
+          if (tag & 8) target++;
+        }
+      }
+      assert.equal(retained + removed, c.liver);
+      for (const [count, ml] of [
+        [retained, p.retainedMl],
+        [removed, p.removedMl],
+        [target, p.retainedTargetMl],
+      ])
+        assert.ok(Math.abs(count * c.unit - ml) < 0.001);
+      for (const key of ["PV", "HV"]) {
+        const crossed = graphs[key].tree.edges.filter(
+          (e) =>
+            new Set(
+              e.kji.map(
+                ([k, j, i]) => masks[(k * height + j) * width + i] & (1 << idx),
+              ),
+            ).size === 2,
+        );
+        assert.deepEqual(
+          crossed.map((e) => e.id),
+          p.edges[key].crossed,
+        );
+      }
+      if (!p.slicerMl) return;
+      const uv = gunzipSync(
+        readFileSync(v2 + id + "-" + p.surface.type + ".bits"),
+      );
+      const size = depth * height;
+      assert.equal(uv.length, size * 10);
+      for (let n = 0; n < size; n++) {
+        const x = uv.readUInt16LE(2 * n);
+        assert.ok(x < width);
+        assert.equal(
+          uv.readUInt16LE(2 * (size + n)),
+          data[2 * (n * width + x)] & 1,
+        );
+      }
+    });
     const report = JSON.parse(readFileSync(v2 + id + "-regions.json"));
     assert.equal(report.mode, "reference");
     const regions = gunzipSync(readFileSync(v2 + id + "-regions.bits"));

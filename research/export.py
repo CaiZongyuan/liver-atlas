@@ -110,6 +110,31 @@ def graph_bundle(run):
         (OUT / (case + '-regions.bits')).write_bytes(gzip.compress(b''.join(layers), mtime=0))
 
 
+def plan_bundle(run):
+    cases = json.loads((DATA / 'cases.json').read_text())
+    for case in ['case01', 'case02', 'case03']:
+        folder = run / case
+        meta = cases[case]
+        bits = np.frombuffer(gzip.decompress((DATA / (case + '.mask')).read_bytes()), '<u2').reshape(meta['shape'])
+        liver = bits & 1 > 0
+        slicer = json.loads((folder / 'slicer.json').read_text())
+        plans = json.loads((folder / 'metrics.json').read_text())['spatial']['plans']
+        packed = np.zeros_like(bits, dtype='u1')
+        for i, plan in enumerate(plans):
+            kind = plan['surface']['type']
+            with np.load(folder / (kind + '.npz')) as masks:
+                kept, removed = masks['retained'], masks['removed']
+                check(np.array_equal(kept | removed, liver) and not (kept & removed).any(), 'invalid partition')
+                packed |= removed.astype('u1') << i
+            if kind in ('plane', 'bezier'):
+                plan['slicerMl'] = slicer['volumetry'][kind]
+                uv = np.load(folder / (kind + '-uv.npy'))
+                (OUT / f'{case}-{kind}.bits').write_bytes(gzip.compress(uv.tobytes(), mtime=0))
+        write_json(case + '-plans.json', dict(mode='reference', plans=plans, version=2,
+                   coordinates='crop XYZ mm', uv='KJ', distanceScaleMm=0.01))
+        (OUT / (case + '-plans.bits')).write_bytes(gzip.compress(packed.tobytes(), mtime=0))
+
+
 def manifest():
     files = {p.name: digest(p) for p in sorted(OUT.iterdir()) if p.name != 'manifest.json'}
     write_json('manifest.json', dict(version=2, dataset='TCIA CRLM', source='https://doi.org/10.7937/QXK2-QG03',
@@ -127,4 +152,5 @@ if __name__ == '__main__':
     arena(args.old, args.new)
     if args.spatial:
         graph_bundle(args.spatial)
+        plan_bundle(args.spatial)
     manifest()

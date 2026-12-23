@@ -14,6 +14,7 @@ from research.atlas.graph import classify_edges, compress, graph, territories
 from research.atlas.infer import digest
 from research.atlas.metrics import lesions
 from research.atlas.spatial import plan, signed_mm
+from research.atlas.surface import controls, heights, reslice
 
 
 def header(z):
@@ -26,6 +27,20 @@ def header(z):
 
 
 class Geometry(unittest.TestCase):
+    def test_bezier_orientation_and_invalid_controls(self):
+        grid = controls((5, 7, 40), np.array([2., 1., 1.]), 10, 16)
+        self.assertAlmostEqual(float(heights(grid, 3., 4.)), 19.)
+        bits = np.ones((5, 7, 40), dtype='u2')
+        bits[1, 2, 10] |= 14
+        flat = controls(bits.shape, np.array([2., 1., 1.]), 10, 0)
+        uv = reslice(flat, bits, np.array([2., 1., 1.]))
+        np.testing.assert_array_equal(uv[:, 1, 2], [10, 1, 0, 0, 0])
+        self.assertEqual(uv[2, 2, 2], 200)
+        self.assertEqual(uv[2, 1, 3], 100)
+        grid[0], grid[-1] = grid[-1], grid[0]
+        with self.assertRaises(ValueError):
+            heights(grid, 3., 4.)
+
     def test_rotated_affine(self):
         grid = geometry([header(z) for z in (8, 0, 4)])
         self.assertEqual(grid.slices['8'], 2)

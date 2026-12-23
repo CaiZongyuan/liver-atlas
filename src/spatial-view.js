@@ -58,7 +58,12 @@ export function overlays(model, center) {
     if (last !== info) {
       clear();
       last = info;
-      if (info.edges) {
+      if (info.cut) {
+        const surface = dots(info.cut, 0x208478, 3, 3, 0.55);
+        if (surface) surface.userData.cut = true;
+        dots(info.cross, 0xbb1c3d, 6, 6);
+        cursor = dots([info.point], 0xffcf38, 12, 8);
+      } else if (info.edges) {
         info.edges.forEach((points, index) => {
           const selected = index === info.index;
           const color = selected
@@ -90,7 +95,7 @@ export function overlays(model, center) {
         bridge = dots(info.cross, 0x932043, 4, 4, 0.88);
       }
     }
-    if (info.edges) {
+    if (info.edges || info.cut) {
       cursor.position.copy(info.current).sub(info.point);
     } else if (info.path) {
       cursor.position.copy(info.path[info.step]).sub(info.path[0]);
@@ -103,6 +108,7 @@ export function overlays(model, center) {
   return {
     update,
     clear,
+    cuts: () => group.children.filter((obj) => obj.userData.cut),
     paths: () =>
       group.children.filter((obj) => obj.userData.edge !== undefined),
   };
