@@ -84,9 +84,55 @@ export const researchChapters = () => [
       "在 CT 上记录正负提示，对照两次模拟修正的轨迹。",
     ),
   ],
+  [
+    "cohort",
+    t("From ten cases to 197 paired scans", "从十例走到 197 例配对评价"),
+    t(
+      "Build a paired comparison, vary two thresholds and audit missing distances.",
+      "从一个配对差值出发，读懂置信区间、误报预算和缺失距离。",
+    ),
+  ],
 ];
 
 const guides = {
+  cohort: [
+    [
+      "Build one row first",
+      "先写出一行数据",
+      "One row represents one patient. Run 008 and 591 on the same original CT and verify that both evaluations used the same SEG. If a row contains Dice 0.8 and 0.7, its difference is −0.1. Pairing keeps the number and location of targets the same on both sides of that subtraction.",
+      "表格每一行放一名患者。在同一份原始 CT 上跑 008 和 591，核对两边用的是同一个 SEG。假如一行写着 0.8 和 0.7，按 591 减 008 得到 −0.1。这次相减里，病灶数量、位置、难度都相同。先切换到教学十例，核对 E01 的数字，再选其余病例。",
+    ],
+    [
+      "Resample whole patients",
+      "把整行放回袋子里",
+      "Write the differences on slips of paper. Draw as many slips as there are patients, returning each one before drawing again. Average them. Repeat 5,000 times with seed 0. The middle 95% of the averages gives the displayed percentile interval. Sampling individual lesions would give patients with many targets more weight.",
+      "把差值写在纸条上。每次抽一张，记下数字，放回去再抽。抽满该组人数后计算平均。固定随机种子 0，重复 5,000 轮，将均值排序，取第 2.5 和 97.5 百分位。按患者抽样可以保留同一病例中多个病灶之间的关联。",
+    ],
+    [
+      "Look for missing distances",
+      "为什么 HD95 的 n 会变小？",
+      "An empty prediction on a positive case yields zero Dice and all targets are missed. With no predicted boundary the nearest-boundary distance is undefined. HD95 and surface Dice are averaged only on pairs where both tasks have boundaries. Compare n with the patient count before drawing a conclusion.",
+      "阳性病例的预测全空时，Dice 为 0，所有参考目标都算漏检。预测边界根本不存在，最近边界距离就没有定义。HD95 和表面 Dice 只对两边都能量测的病例配对。先比较表里的 n 和患者总数，然后再看均值。",
+    ],
+    [
+      "Two different controls",
+      "两个阈值分别动了什么？",
+      "Changing IoU changes the definition of a hit. Changing the volume cutoff discards small predicted components for an exploratory sweep, then recomputes one-to-one matching at IoU 0.10. Move the slider and watch the marked points. Horizontal distance measures extra predictions per patient. Vertical position measures recall across all reference components.",
+      "上方 IoU 按钮改变命中定义。下方体积滑块只作用于 FROC 曲线，暂时去掉小于指定体积的预测连通域，固定 IoU 为 0.10，重新一对一匹配。横轴是每例多报数，纵轴是所有参考连通域中的命中比例。试着让两种模型都控制在每例多报 1 个以内，再比较召回率。",
+    ],
+    [
+      "Read the size bins",
+      "把体积换成等效直径",
+      "For volume V in mL, a sphere of equal volume has diameter (6000 V / π) to the power 1/3 in mm. A lesion of 0.524 mL is close to 10 mm by this convention. A long thin shape of the same volume falls into the same bin. The groups describe connected components and can include fragments.",
+      "若 V 用 mL 表示，先乘 1,000 换成 mm³，再由球体体积公式反推直径，得到 (6000 V / π) 的立方根。0.524 mL 大约对应 10 mm。细长形状和圆球只要等体积就分在同一组。本表按参考连通域分组，碎片和粘连都可能影响计数。",
+    ],
+    [
+      "Leave one question open",
+      "最后追问一句",
+      "The curve uses volume as a proxy score. The masks have no calibrated lesion confidence. Both models use their own predicted crop. The 197 scans come from the same selected surgical cohort. Variation within it cannot answer how the models will perform at another institution.",
+      "这条曲线用体积代替候选分数，掩膜没有给出经过校准的病灶置信度。两种模型分别使用各自默认的预测裁剪流程。197 例都来自同一来源、经过筛选的手术队列。即使区间很窄，也还需要其他机构的数据来检验泛化。",
+    ],
+  ],
   clicks: [
     [
       "Choose a budget",

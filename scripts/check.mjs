@@ -20,7 +20,7 @@ assert.deepEqual(
 for (const [name, hash] of Object.entries(manifest.sha256)) {
   assert.match(
     name,
-    /^((split|clicks)\.json|case(0[1-9]|10)-(models\.(json|bits)|split\.bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
+    /^((split|clicks|cohort)\.json|case(0[1-9]|10)-(models\.(json|bits)|split\.bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
   );
   const src = readFileSync(v2 + name);
   assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
@@ -29,6 +29,51 @@ for (const [name, hash] of Object.entries(manifest.sha256)) {
       src.toString(),
       /PatientID|InstanceUID|DICOM|[A-Z]:\\|User(s)?[/]/i,
     );
+}
+const cohort = JSON.parse(readFileSync(v2 + "cohort.json"));
+const { all, ten, others, thin, thick, single, multiple } = cohort.groups;
+assert.equal(cohort.mode, "auto");
+assert.equal(cohort.samplingUnit, "patient");
+assert.equal(all.n, 197);
+assert.equal(ten.n, 10);
+assert.deepEqual(cohort.cutoffsMl, [0, 0.01, 0.05, 0.1, 0.5, 1]);
+for (const pair of [
+  [ten, others],
+  [thin, thick],
+  [single, multiple],
+]) {
+  for (const key of ["n", "targets"])
+    assert.equal(pair[0][key] + pair[1][key], all[key]);
+  for (const i of [0, 1])
+    for (const metric of ["tp", "fp", "fn"])
+      for (const threshold of ["iou0.1", "iou0.25", "iou0.5"]) {
+        assert.equal(
+          pair[0][threshold][i][metric] + pair[1][threshold][i][metric],
+          all[threshold][i][metric],
+        );
+      }
+}
+for (const group of Object.values(cohort.groups)) {
+  assert.equal(group.dice.n, group.n);
+  assert.equal(group.hd95Mm.n, group.surfaceDice2mm.n);
+  for (const i of [0, 1]) {
+    assert.ok(group.hd95Mm.n <= group.n - group.empty[i]);
+    const { tp, fp } = group["iou0.1"][i];
+    assert.deepEqual(group.froc[i][0], [tp, fp]);
+    assert.equal(group.froc[i].length, cohort.cutoffsMl.length);
+    for (const threshold of ["iou0.1", "iou0.25", "iou0.5"]) {
+      const row = group[threshold][i];
+      assert.equal(row.tp + row.fn, group.targets);
+      assert.equal(
+        row.sizes.reduce((s, v) => s + v[0], 0),
+        row.tp,
+      );
+      assert.equal(
+        row.sizes.reduce((s, v) => s + v[1], 0),
+        group.targets,
+      );
+    }
+  }
 }
 for (const name of readdirSync(folder)) {
   if (name === "v2") continue;

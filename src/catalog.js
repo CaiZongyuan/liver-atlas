@@ -103,6 +103,7 @@ export function catalog(selected) {
     arena: "lesions",
     split: "veins",
     clicks: "lesions",
+    cohort: "compare",
     graph: "veins",
     branches: "reconstruct",
     regions: "segments",
