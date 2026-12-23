@@ -76,9 +76,43 @@ export const researchChapters = () => [
       "用 40 例训练体素分类器，再用另外十例找出错误。",
     ),
   ],
+  [
+    "clicks",
+    t("Two clicks to revise a mask", "用两次点击修正掩膜"),
+    t(
+      "Record a positive or negative point and compare it with a simulated correction.",
+      "在 CT 上记录正负提示，对照两次模拟修正的轨迹。",
+    ),
+  ],
 ];
 
 const guides = {
+  clicks: [
+    [
+      "Choose a budget",
+      "只给自己两次机会",
+      "Starting with the blue 008 prediction, find a suspicious boundary. Toggle 008 to inspect the grayscale CT. A positive point asks for inclusion. A negative point asks for exclusion. Place up to two points on the slices. Export the JSON before revealing the reference. It records sign, time and native voxel address.",
+      "从蓝色的 008 预测出发，找一处可疑边界。点 008 暂时隐藏掩膜，用灰度图检查相邻层。正点表示希望纳入，负点表示希望排除。在 CT 上最多点两次。揭晓前可以导出 JSON，里面有正负号、经过的时间和还原到原始网格的体素地址。",
+    ],
+    [
+      "Specify a reproducible opponent",
+      "让另一位实验者能重复你的操作",
+      "A simulator sees both the prediction and the reference. It takes the largest connected error region, then clicks the voxel farthest from the background of that error. A missed voxel gets a positive point. An extra voxel gets a negative point. After inference it recomputes the error and repeats once.",
+      "模拟器能同时看到预测和参考答案。先取两者的异或，找最大的三维错误连通域。再用毫米距离变换，找离这团错误的背景最远的一格。漏掉的格子给正点，多出的格子给负点。跑完一次模型，重新计算错误，再点一次。",
+    ],
+    [
+      "Audit the intermediate state",
+      "别跳过中间一步",
+      "In Case 01 guess whether a negative click improves Dice. Reveal the simulated steps. It falls from 0.472 to 0.124, then rises to 0.612. A local prompt can cause changes throughout the prediction patch. Inspect all three numbers. Saving just the last result hides an adverse first update.",
+      "在病例 01，先猜一个负点是否会提高 Dice。揭晓后逐步看，分数从 0.472 降至 0.124，再升到 0.612。一个局部提示会影响整块预测区域。假如只存最后的结果，第一次修正造成的下降就消失了。",
+    ],
+    [
+      "Keep two records",
+      "区分两种提示来源",
+      "The table shows a CPU replay using the reference labels. Your own clicks stay in the browser until exported. The linked protocol runs them on the same native CT with nnInteractive v2. Compare costs and scores in separate rows. Repeated visits after seeing the answers cannot establish blinded human performance.",
+      "表格是参考标签驱动的 CPU 实测结果。你的点保留在浏览器内，导出后可按下方复跑说明，在同一原图上运行 nnInteractive v2。把两种来源的耗时和得分分别记录。看过答案以后再次点选，不能当作盲读研究。",
+    ],
+  ],
   split: [
     [
       "Start with the combined mask",

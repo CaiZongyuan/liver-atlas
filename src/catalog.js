@@ -102,6 +102,7 @@ export function catalog(selected) {
     grid: "slicer",
     arena: "lesions",
     split: "veins",
+    clicks: "lesions",
     graph: "veins",
     branches: "reconstruct",
     regions: "segments",

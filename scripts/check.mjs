@@ -20,7 +20,7 @@ assert.deepEqual(
 for (const [name, hash] of Object.entries(manifest.sha256)) {
   assert.match(
     name,
-    /^(split\.json|case(0[1-9]|10)-(models\.(json|bits)|split\.bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
+    /^((split|clicks)\.json|case(0[1-9]|10)-(models\.(json|bits)|split\.bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
   );
   const src = readFileSync(v2 + name);
   assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
@@ -221,6 +221,16 @@ for (const [id, c] of Object.entries(cases)) {
   const labels = gunzipSync(readFileSync(v2 + id + "-models.bits"));
   const arena = JSON.parse(readFileSync(v2 + id + "-models.json"));
   assert.equal(arena.mode, "auto");
+  const clicks = JSON.parse(readFileSync(v2 + "clicks.json"));
+  assert.equal(clicks.mode, "reference");
+  assert.equal(clicks.cases[id].before, arena.models[0].dice);
+  assert.equal(clicks.cases[id].actions.length, 2);
+  for (const { kji, dice } of clicks.cases[id].actions) {
+    assert.ok(
+      kji.every((v, i) => Number.isInteger(v) && v >= 0 && v < c.shape[i]),
+    );
+    assert.ok(dice >= 0 && dice <= 1);
+  }
   assert.equal(labels.length, data.length);
   assert.equal(arena.models.length, 2);
   for (const [i, m] of arena.models.entries()) {

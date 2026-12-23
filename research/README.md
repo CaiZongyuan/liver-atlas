@@ -215,6 +215,18 @@ python research/vessel_model.py runs/<008-cohort> runs/<008-ten> runs/vessels
 
 肝内未分类体积平均 9.66 mL。自动图保存于本地对应病例目录，与 E02–E07 使用的参考图分别标识。十例来自同一数据集，仅供内部开发复核。
 
+### 两次提示修正
+
+使用 [nnInteractive v2.0](https://huggingface.co/MIC-DKFZ/nnInteractive/tree/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0) 的五个模型文件，权重许可 CC BY-NC-SA 4.0。独立环境采用 nninteractive 2.8.2、torch 2.15.0+cpu 和四个 CPU 线程。权重、修正掩膜及患者坐标记录保留在本地。网页只显示公开教学裁剪内的提示位置和得分。
+
+~~~sh
+python research/interaction.py runs/<008-ten> data_local/nnInteractive_v2.0 runs/interactive
+python research/interaction.py runs/<008-ten> data_local/nnInteractive_v2.0 runs/interactive --case case01 --manual case01-points.json
+python research/export.py runs/<008-ten> runs/<591-ten> --spatial runs/<spatial-run> --interactions runs/interactive
+~~~
+
+每次在当前预测与参考并集的异或图中找最大 26 邻接连通域，以物理距离变换的最大值点作为正或负提示。两次提示分别重算，使用参考标注的模拟结果标记 reference。十例平均 Dice 依次为 0.7857、0.6199、0.7043，四例在两次修正后超过初值，提示推理平均每例 53.18 秒。此实验使用整组病灶联合掩膜作为初值。人工点选的 JSON 另用 assisted 回放，记录点击时间与原图坐标。目前没有人类读者盲测数据。
+
 ## 复现边界
 
 VSNet 仓库提供模型定义与重标注压缩包，本次未定位可直接执行的训练流程或已发布的推理 checkpoint。独立 PV/HV 模型、第二种中心线、人工修正对照、独立区域真值、Slicer-Liver 曲面与切除图对照、全队列原图推理和 Pages 新课仍待验证。本地复核页保存在 runs。[VSNet 检查版本](https://github.com/XXYZB/VSNet/tree/e3cf051935e086f682241c1c2d223010c8c9ec9c)

@@ -135,6 +135,23 @@ def plan_bundle(run):
         (OUT / (case + '-plans.bits')).write_bytes(gzip.compress(packed.tobytes(), mtime=0))
 
 
+def interactions(run, new):
+    paired = json.loads((new / 'paired.json').read_text())
+    cases = {}
+    for entry in paired['cases']:
+        case = entry['case']
+        row = json.loads((run / (case + '-reference.json')).read_text())
+        auto = json.loads((OUT / (case + '-models.json')).read_text())['models'][0]
+        check(row['source'] == auto['provenance'] and row['mode'] == 'reference', 'wrong click source')
+        actions = []
+        for step in row['interactions']:
+            position = np.subtract(step['prompt']['kji'], entry['offsetKji']).tolist()
+            actions.append(dict(kji=position, include=step['prompt']['include'],
+                                dice=step['dice'], seconds=step['seconds']))
+        cases[case] = dict(before=row['before'], offset=entry['offsetKji'], actions=actions)
+    write_json('clicks.json', dict(mode='reference', model='nnInteractive v2.0', cases=cases))
+
+
 def manifest():
     files = {p.name: digest(p) for p in sorted(OUT.iterdir()) if p.name != 'manifest.json'}
     write_json('manifest.json', dict(version=2, dataset='TCIA CRLM', source='https://doi.org/10.7937/QXK2-QG03',
@@ -147,9 +164,12 @@ if __name__ == '__main__':
     parser.add_argument('old', type=Path)
     parser.add_argument('new', type=Path)
     parser.add_argument('--spatial', type=Path)
+    parser.add_argument('--interactions', type=Path)
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     arena(args.old, args.new)
+    if args.interactions:
+        interactions(args.interactions, args.new)
     if args.spatial:
         graph_bundle(args.spatial)
         plan_bundle(args.spatial)
