@@ -20,7 +20,7 @@ assert.deepEqual(
 for (const [name, hash] of Object.entries(manifest.sha256)) {
   assert.match(
     name,
-    /^(case(0[1-9]|10)-models\.(json|bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
+    /^(split\.json|case(0[1-9]|10)-(models\.(json|bits)|split\.bits)|case0[123]-(graph\.json|(plane|bezier)\.bits|(plans|regions)\.(json|bits)))$/,
   );
   const src = readFileSync(v2 + name);
   assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
@@ -62,6 +62,33 @@ for (const name of readdirSync(folder)) {
 }
 for (const [id, c] of Object.entries(cases)) {
   const data = gunzipSync(readFileSync(folder + id + ".mask"));
+  const predicted = gunzipSync(readFileSync(v2 + id + "-split.bits"));
+  const split = JSON.parse(readFileSync(v2 + "split.json"));
+  assert.equal(split.mode, "auto");
+  assert.equal(predicted.length * 2, data.length);
+  for (const [code, system] of [
+    [1, "PV"],
+    [2, "HV"],
+  ]) {
+    let reference = 0,
+      positive = 0,
+      hit = 0;
+    for (let i = 0; i < predicted.length; i++) {
+      const tag = data[i * 2];
+      if (predicted[i] > 3) throw Error("invalid vessel label");
+      if (!(tag & 1)) continue;
+      if (tag & (code * 2)) reference++;
+      if (predicted[i] === code) {
+        positive++;
+        if (tag & (code * 2)) hit++;
+      }
+    }
+    assert.ok(
+      Math.abs(
+        split.scores[id][system].dice - (2 * hit) / (reference + positive),
+      ) < 1e-7,
+    );
+  }
   if (c.whole) {
     const graphs = JSON.parse(readFileSync(v2 + id + "-graph.json"));
     const reportPlans = JSON.parse(readFileSync(v2 + id + "-plans.json"));

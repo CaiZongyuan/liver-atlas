@@ -10,7 +10,7 @@
 
 **Liver Atlas** is a hands-on course in reading abdominal CT, building 3D models and checking AI segmentations. Follow along in **3D Slicer** with **TotalSegmentator**, or open the interactive examples in a WebGL browser. The browser uses precomputed results, so you can start without installing the imaging software.
 
-<p align="center"><b>24 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
+<p align="center"><b>25 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
 
 ## Can you spot what the model missed?
 
@@ -72,6 +72,7 @@ Teal shows the retained liver and coral shows the selected segments moving away.
 | **22**　[Compare resection masks](https://caizongyuan.github.io/liver-atlas/#/en/surfaces) | S5–8 · 30 mm · Bézier |
 | **23**　[Linked resectogram](https://caizongyuan.github.io/liver-atlas/#/en/resectogram) | KJI ↔ 3D |
 | **24**　[Review a complete case](https://caizongyuan.github.io/liver-atlas/#/en/synthesis) | PDF · JSON |
+| **25**　[Classify two venous systems](https://caizongyuan.github.io/liver-atlas/#/en/split) | ExtraTrees · PV / HV |
 
 All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and the four case conference exercises. Use the language switcher to keep your place when changing languages.
 

@@ -68,9 +68,49 @@ export const researchChapters = () => [
       "沿着一个病例从预测误差查到切除几何，打印一页研究复核单。",
     ),
   ],
+  [
+    "split",
+    t("Can a model separate the two venous systems?", "机器能分清两套静脉吗？"),
+    t(
+      "Train a voxel classifier on 40 cases and inspect its errors on ten others.",
+      "用 40 例训练体素分类器，再用另外十例找出错误。",
+    ),
+  ],
 ];
 
 const guides = {
+  split: [
+    [
+      "Start with the combined mask",
+      "从合并的血管开始",
+      "A foreground bit in 008 tells us where a vessel might be. We still need a class. Pick a slice and look at the grayscale CT. For each candidate voxel we will ask a classifier to choose portal, hepatic or uncertain. Any vessel missed in the first stage is out of reach for this second stage.",
+      "008 在某个格子里写下 1，只回答这里可能有血管。现在还要判断它属于门静脉、肝静脉，还是证据不足。切到灰度，试着只看一个点做判断。第一步漏掉的血管根本进不了第二步。",
+    ],
+    [
+      "Turn a point into a feature vector",
+      "把点变成一串数字",
+      "Record its HU and position relative to the median predicted vessel position. Find the nearest 12 and 96 predicted points in millimeters. For each neighborhood measure brightness, spread and direction. A long tube spreads farther along its axis. These features are available before opening the reference.",
+      "先写下该点的 HU，再写下相对于预测血管中位位置的坐标。按毫米距离分别找最近的 12 个点和 96 个点。计算邻域平均亮度、分散程度和方向。一根长管子沿轴方向延伸得更多。这些输入在打开参考标注之前就能得到。",
+    ],
+    [
+      "Train and abstain",
+      "训练，也允许留空",
+      "We sampled at most 1,500 labeled points from each system per training subject. Sixty-four randomized decision trees vote using these features. If neither class reaches 0.60 the point stays unknown. A vote fraction is an experimental score. Switch to disagreements and find a yellow point.",
+      "每名训练患者每类最多抽取 1,500 个有标注的点，用 64 棵随机决策树学习特征与类别的关系。两类得分都低于 0.60 就留作未知。这个阈值只用于本实验。切到分歧视图，找一处黄色的点。",
+    ],
+    [
+      "Change the denominator",
+      "换分母，解释两个分数",
+      "In Case 02 the hepatic centerline precision is about 0.96 and recall about 0.34. Precision asks how much predicted skeleton falls inside the reference mask. Recall reverses the question. A short but accurately placed path can have high precision and low recall. Step through adjacent slices to see what disappeared.",
+      "病例 02 的肝静脉中心线精度约 0.96，而召回约 0.34。前者问预测骨架有多少落在参考掩膜里，后者反过来，问参考骨架有多少落在预测掩膜里。只画准一小段就可能出现这样的组合。逐层翻看，找找消失的分支。",
+    ],
+    [
+      "Audit leakage",
+      "查找参考泄漏",
+      "Forty patients supplied training labels. The ten teaching cases were excluded from fitting. Inference receives CT and the combined prediction. The reference liver is applied only when scoring and displaying the comparison. Mean Dice was 0.528 for PV and 0.511 for HV. The earlier graph lessons keep their reference source because branch identity remains uncertain.",
+      "训练使用 40 名患者的标签，十例教学病例独立于本次拟合。推理只接收 CT 和合并血管预测，评分和显示对照时才应用参考肝掩膜。十例平均 Dice 为门静脉 0.528、肝静脉 0.511。分支身份仍有较大不确定性，前面的图实验继续使用参考血管。",
+    ],
+  ],
   surfaces: [
     [
       "Start with a plane",

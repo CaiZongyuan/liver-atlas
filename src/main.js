@@ -145,7 +145,7 @@ async function render() {
     idx = course().findIndex((a) => a[0] === slug);
   const id =
     Object.hasOwn(cases, selected) &&
-    (["veins", "lesions", "grid", "arena"].includes(slug) ||
+    (["veins", "lesions", "grid", "arena", "split"].includes(slug) ||
       cases[selected].whole)
       ? selected
       : "case01";
@@ -182,6 +182,11 @@ async function render() {
   if ($("#csv")) $("#csv").onclick = download;
   if (slug === "course") return mountCatalog(signal);
   if (part === "e00") return mountExperiment(slug);
+  if (slug === "split") {
+    const { mountSplit } = await import("./split.js");
+    if (!signal.aborted) return mountSplit(id, signal);
+    return;
+  }
   if (["surfaces", "resectogram", "synthesis"].includes(slug)) {
     const { mountPlanning } = await import("./planning.js");
     if (!signal.aborted) return mountPlanning(slug, id, viewer, signal);

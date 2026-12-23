@@ -10,7 +10,7 @@
 
 **Liver Atlas** 是一门从腹部 CT 阅片到肝脏三维重建的交互课程。你可以跟着教程在 **3D Slicer** 中运行 **TotalSegmentator**，也可以直接用支持 WebGL 的浏览器操作预计算病例，逐层核对 AI 分割结果。
 
-<p align="center"><b>24 节交互课程</b>　 · 　<b>10 例公开 CT</b>　 · 　<b>3 例术前讨论演练</b>　 · 　<b>中英双语</b></p>
+<p align="center"><b>25 节交互课程</b>　 · 　<b>10 例公开 CT</b>　 · 　<b>3 例术前讨论演练</b>　 · 　<b>中英双语</b></p>
 
 ## 你能发现 AI 漏掉的病灶吗？
 
@@ -72,6 +72,7 @@
 | **22**　[切除体积对照](https://caizongyuan.github.io/liver-atlas/#/zh/surfaces) | S5–8 · 30 mm · Bézier |
 | **23**　[联动切除面展开图](https://caizongyuan.github.io/liver-atlas/#/zh/resectogram) | KJI ↔ 3D |
 | **24**　[病例研究复核](https://caizongyuan.github.io/liver-atlas/#/zh/synthesis) | PDF · JSON |
+| **25**　[分辨两套静脉](https://caizongyuan.github.io/liver-atlas/#/zh/split) | ExtraTrees · PV / HV |
 
 十个病例均支持病灶和血管复核。病例 01–03 另有独立标注掩膜、八段预测及四项术前讨论练习。页面顶栏可切换语言并保留当前章节。
 
