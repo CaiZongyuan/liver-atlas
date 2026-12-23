@@ -103,6 +103,7 @@ export function catalog(selected) {
     arena: "lesions",
     graph: "veins",
     branches: "reconstruct",
+    regions: "segments",
     challenge: "slicer",
     risk: "veins",
     dual: "plan",

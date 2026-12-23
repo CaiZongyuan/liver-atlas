@@ -20,7 +20,7 @@ assert.deepEqual(
 for (const [name, hash] of Object.entries(manifest.sha256)) {
   assert.match(
     name,
-    /^(case(0[1-9]|10)-models\.(json|bits)|case0[123]-graph\.json)$/,
+    /^(case(0[1-9]|10)-models\.(json|bits)|case0[123]-(graph\.json|regions\.(json|bits)))$/,
   );
   const src = readFileSync(v2 + name);
   assert.equal(createHash("sha256").update(src).digest("hex"), hash, name);
@@ -64,6 +64,29 @@ for (const [id, c] of Object.entries(cases)) {
   const data = gunzipSync(readFileSync(folder + id + ".mask"));
   if (c.whole) {
     const graphs = JSON.parse(readFileSync(v2 + id + "-graph.json"));
+    const report = JSON.parse(readFileSync(v2 + id + "-regions.json"));
+    assert.equal(report.mode, "reference");
+    const regions = gunzipSync(readFileSync(v2 + id + "-regions.bits"));
+    const n = data.length / 2;
+    assert.equal(regions.length, 3 * n);
+    for (const [offset, system] of [
+      [0, "PV"],
+      [n, "HV"],
+    ]) {
+      const rows = report.systems[system].byEdgeSegmentMl;
+      assert.equal(rows.length, graphs[system].tree.edges.length + 1);
+      const sums = rows.map(() => new Uint32Array(8));
+      for (let i = 0; i < n; i++) {
+        const code = regions[i + offset];
+        if (data[i * 2] & 1) sums[code][(data[i * 2 + 1] & 15) - 1]++;
+        else if (code) throw Error("territory outside liver");
+      }
+      rows.forEach((row, j) =>
+        row.forEach((v, s) =>
+          assert.ok(Math.abs(sums[j][s] * c.unit - v) < 0.001),
+        ),
+      );
+    }
     for (const [name, bit] of [
       ["PV", 2],
       ["HV", 4],

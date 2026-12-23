@@ -10,6 +10,7 @@ from scipy.spatial import cKDTree
 
 from atlas.dicom import check
 from atlas.infer import digest
+from atlas.territory import compare
 from compare import read_case
 from paired import DATA, HERE, align
 
@@ -91,6 +92,22 @@ def graph_bundle(run):
             vmtk['xyzMm'] = np.round(vmtk['xyzMm'], 3).tolist()
             systems[system] = dict(tree=tree, vmtk=vmtk, nearest=query)
         write_json(case + '-graph.json', systems)
+        bits = np.frombuffer(gzip.decompress((DATA / (case + '.mask')).read_bytes()), '<u2').reshape(meta['shape'])
+        liver = bits & 1 > 0
+        report = json.loads((folder / 'metrics.json').read_text())['spatial']
+        layers = []
+        for system in ['PV', 'HV']:
+            with np.load(folder / (system + '.npz')) as z:
+                layer = z['territory']
+                check(layer.max() < 256 and not layer[~liver].any(), 'invalid territory grid')
+                layers.append(layer.astype('u1').tobytes())
+        pv = json.loads((folder / 'PV.json').read_text())
+        with np.load(folder / 'slicer-regions.npz') as regions:
+            test, counts = compare(liver, spacing, pv['edges'], regions)
+        check(counts['edges'] == reference['territory']['edges'], 'different territory seeds')
+        layers.append(test.tobytes())
+        write_json(case + '-regions.json', dict(mode='reference', systems=report['systems'], test=counts))
+        (OUT / (case + '-regions.bits')).write_bytes(gzip.compress(b''.join(layers), mtime=0))
 
 
 def manifest():

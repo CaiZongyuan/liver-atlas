@@ -58,6 +58,54 @@ def compare_line(mask, spacing, tree):
                 hd95Mm=float(max(np.percentile(d1, 95), np.percentile(d2, 95))), xyzMm=points.tolist())
 
 
+def compare_territory(liver, spacing, folder):
+    import LiverSegments
+    slicer.mrmlScene.Clear(0)
+    grid = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLLabelMapVolumeNode')
+    slicer.util.updateVolumeFromArray(grid, liver.astype('u1'))
+    grid.SetSpacing(*spacing[::-1])
+    seg = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLSegmentationNode')
+    seg.SetReferenceImageGeometryParameterFromVolumeNode(grid)
+    slicer.modules.segmentations.logic().ImportLabelmapToSegmentationNode(grid, seg)
+    seg.GetSegmentation().GetNthSegment(0).SetName('liver')
+    colors = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLColorTableNode')
+    colors.SetTypeToUser()
+    colors.SetNumberOfColors(4)
+    colors.SetColor(0, 'Background', 0, 0, 0, 0)
+    colors.SetColor(2, 'A', 0.1, 0.7, 0.6, 1)
+    colors.SetColor(3, 'B', 0.9, 0.5, 0.2, 1)
+    edges = json.loads((folder / 'PV.json').read_text())['edges']
+    seeds = sorted(edges, key=lambda e: -e['lengthMm'])[:2]
+    for number, edge in enumerate(seeds, 2):
+        pts = vtk.vtkPoints()
+        for xyz in edge['polylineMm']:
+            pts.InsertNextPoint(xyz)
+        paths = vtk.vtkCellArray()
+        paths.InsertNextCell(pts.GetNumberOfPoints())
+        for index in range(pts.GetNumberOfPoints()):
+            paths.InsertCellPoint(index)
+        poly = vtk.vtkPolyData()
+        poly.SetPoints(pts)
+        poly.SetLines(paths)
+        node = slicer.modules.models.logic().AddModel(poly)
+        node.SetName('Territory ' + str(number))
+        node.SetAttribute('LiverSegments.VascTerrId', str(number))
+        node.SetAttribute('LiverSegments.SegmentationId', '1')
+    logic = LiverSegments.LiverSegmentsLogic()
+    model = logic.build_centerline_model(colors, 1)
+    output = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLSegmentationNode')
+    output.SetAttribute('LiverSegments.SegmentationId', '1')
+    logic.calculateVascularTerritoryMap(output, grid, seg, model, colors)
+    masks = {}
+    segments = output.GetSegmentation()
+    for index in range(segments.GetNumberOfSegments()):
+        key = segments.GetNthSegmentID(index)
+        name = segments.GetSegment(key).GetName()
+        masks[name] = slicer.util.arrayFromSegmentBinaryLabelmap(output, key, grid) > 0
+    np.savez_compressed(folder / 'slicer-regions.npz', **masks)
+    return dict(edges=[e['id'] for e in seeds], voxels={k: int(v.sum()) for k, v in masks.items()})
+
+
 def run():
     root = Path(os.environ['ATLAS_RUN'])
     data = Path(os.environ['ATLAS_DATA'])
@@ -68,6 +116,7 @@ def run():
         spacing = np.array(meta['sp'])
         bits = np.frombuffer(gzip.decompress((data / (case + '.mask')).read_bytes()), '<u2').reshape(meta['shape'])
         result = dict(slicer=slicer.app.applicationVersion, revision=slicer.app.repositoryRevision)
+        result['territory'] = compare_territory(bits & 1 > 0, spacing, folder)
         for name, bit in [('PV', 2), ('HV', 4)]:
             tree = json.loads((folder / (name + '.json')).read_text())
             result[name] = compare_line((bits & (1 | bit)) == (1 | bit), spacing, tree)

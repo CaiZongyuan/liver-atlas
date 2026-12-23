@@ -36,9 +36,49 @@ export const researchChapters = () => [
       "找到一对最近点，分清到血管掩膜和到中心线的距离。",
     ),
   ],
+  [
+    "regions",
+    t("E04 · Which branch is closest?", "E04 · 一个体素属于哪条分支？"),
+    t(
+      "Move a seed by 2 mm and measure how much tissue changes assignment.",
+      "把一条种子平移 2 mm，逐层查看哪些体素改变归属。",
+    ),
+  ],
 ];
 
 const guides = {
+  regions: [
+    [
+      "Three labels at one point",
+      "一个位置，三个答案",
+      "Select a colored area on the CT. The associated edge lights up in 3D. Switch between portal and hepatic veins, then S1–S8. A voxel can have a Couinaud label, a nearest portal edge and a nearest hepatic edge. These answer different questions about anatomy and geometric proximity.",
+      "先在轴位图的蓝色区域点一下。观察哪条边和哪一团肝组织在三维里亮起来。切换门静脉、肝静脉，再切到 S1–S8。同一个位置有一个标准肝段编号，还可以各自找到最近的门静脉边和肝静脉边。三个答案分别描述标准解剖分区和两种几何邻近关系。",
+    ],
+    [
+      "Draw the first boundary",
+      "先在纸上画一条分界线",
+      "Place A at 0 mm and B at 10 mm on a ruler. A point at 4 is closer to A. At 5 the distances tie. Move A to 2. The boundary moves to 6. For a curved vessel, measure to every sampled point on each branch and keep the smallest distance for each branch.",
+      "在尺上 0 mm 和 10 mm 处各放一个点，叫 A 和 B。4 mm 更靠近 A，5 mm 恰好等距。现在把 A 挪到 2 mm，分界移到了 6 mm。换成弯曲的血管，先量到一条分支上每个采样点的距离，取最小值，再把各条分支的最小值放在一起比较。",
+    ],
+    [
+      "Check conservation",
+      "把每一格都算一次",
+      "In all-edge mode we reserve a separate bucket for shared junctions, isolated points and equidistant samples. Sum the S1–S8 row in mL to recover the selected volume. Sum every edge and the unknown bucket to recover the liver. The 3D cloud samples the region for display. Volumes use all labeled voxels.",
+      "全部图边模式下，共用分叉点、孤点和等距采样点都留作未知。横向相加 S1–S8 八列的毫升数，应得到选中区域的体积。再把每条图边的区域和未知区相加，应得到全肝。三维点云为显示抽样，量测使用全部标注体素。",
+    ],
+    [
+      "Hold the seeds fixed",
+      "固定种子，换一种算法",
+      "The two-seed experiment uses the two longest portal edges. Compare the assignments with Slicer-Liver. Case 02 has 11 ties. Our rule reserves them, while Slicer assigns a side. On the remaining voxels the two algorithms agree. This checks geometry. No perfusion was measured.",
+      "双种子实验固定为最长的两条门静脉图边。对照 Slicer-Liver，注意病例 02 有 11 格正好等距。我们把它们留空，Slicer 给出了归属。去掉这些点，两边的结果逐格一致。这项对照核验了几何算法。真实灌注还需要独立测量。",
+    ],
+    [
+      "Perturb one input",
+      "动一处，看两种体积",
+      "On Case 01 shift every point of A by 2 mm along local X. In the reassigned view, 52,706 voxels have switched sides. Compare that volume to the net gain in A. A can gain tissue on one boundary while losing it on another, so the net change hides some of the instability.",
+      "在病例 01，沿局部 X 轴把 A 的每个点平移 2 mm。切换到「归属改变」，共有 52,706 格换了边。用这个数乘体素体积，再与 A 的净增量比较。某一侧划进来的体积可能被另一侧划出去的抵消，只看净变化就会低估边界移动。",
+    ],
+  ],
   graph: [
     [
       "Thin a tube",

@@ -29,6 +29,11 @@ export async function mountGeometry(slug, id, viewer, signal) {
     overlay,
     edges;
   const search = slug === "branches";
+  const regions =
+    slug === "regions"
+      ? await (await import("./regions.js")).loadRegions(id)
+      : null;
+  if (signal.aborted) return;
   const host = $("#lab");
   host.innerHTML =
     '<div class="flex" id="system"></div><div class="between"><select id="branch" aria-label="' +
@@ -78,12 +83,14 @@ export async function mountGeometry(slug, id, viewer, signal) {
         )
         .join(" · ") +
       "</p>";
-    const ctx = paintSlice(c, scan, z, (tag, label) =>
-      label & (1 << target)
-        ? 0xe69d18
-        : tag & (system === "PV" ? 2 : 4)
-          ? 0x4e9cde
-          : 0,
+    const ctx = paintSlice(c, scan, z, (tag, label, x, y, n) =>
+      regions
+        ? regions.color(tag, n, system, index)
+        : label & (1 << target)
+          ? 0xe69d18
+          : tag & (system === "PV" ? 2 : 4)
+            ? 0x4e9cde
+            : 0,
     );
     ctx.fillStyle = "#58ffe5";
     for (const [slice, y, x] of edge.kji)
@@ -143,7 +150,10 @@ export async function mountGeometry(slug, id, viewer, signal) {
           ) +
           "</b>";
     }
-    $("#audit").innerHTML = description;
+    $("#audit").innerHTML = regions
+      ? regions.describe(system, index)
+      : description;
+    if (regions) overlay.surface = regions.cloud(system, index, point);
     paint();
   }
   function nearest() {
@@ -225,6 +235,25 @@ export async function mountGeometry(slug, id, viewer, signal) {
   $("#lab .ct canvas").onclick = (e) => {
     const p = pointOnSlice(e, c);
     if (!p) return;
+    if (regions) {
+      const edge = regions.edgeAt(
+        system,
+        (z * c.shape[1] + p[0]) * c.shape[2] + p[1],
+      );
+      if (edge !== undefined) {
+        const path = graphs[system].tree.edges[edge].kji;
+        const closest = path.reduce(
+          (best, q, i) =>
+            Math.abs(q[0] - z) < Math.abs(path[best][0] - z) ? i : best,
+          0,
+        );
+        const slice = z;
+        select(edge, closest);
+        z = slice;
+        paint();
+        return;
+      }
+    }
     let best = Infinity,
       match;
     graphs[system].tree.edges.forEach((edge, n) =>
@@ -239,5 +268,6 @@ export async function mountGeometry(slug, id, viewer, signal) {
     );
     if (match && best <= 8) select(...match);
   };
+  if (regions) regions.controls(paint);
   switchSystem(system);
 }
