@@ -141,6 +141,33 @@ def volumetry(folder, liver, spacing):
     return results
 
 
+def check_distances(folder, bits, spacing):
+    import Liver
+    inputs = []
+    for bit in [8, 1, 4, 2]:
+        node = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLLabelMapVolumeNode')
+        slicer.util.updateVolumeFromArray(node, ((bits & bit) > 0).astype('u1'))
+        node.SetSpacing(*spacing[::-1])
+        inputs.append(node)
+    out = slicer.mrmlScene.AddNewNodeByClass('vtkMRMLVectorVolumeNode')
+    Liver.LiverLogic().computeDistanceMaps(*inputs, out, 1)
+    values = slicer.util.arrayFromVolume(out)
+    result = {}
+    for name in ['plane', 'bezier']:
+        uv = np.load(folder / (name + '-uv.npy'))
+        k, j = np.where(uv[1] != 0)
+        i = uv[0, k, j]
+        # Slicer measures signed distance at the closest column center. The local
+        # map uses the continuous surface X and distance to the foreground set.
+        ref = np.maximum(values[k, j, i][:, [0, 3, 2]], 0)
+        absolute = np.abs(ref - uv[2:, k, j].T * 0.01)
+        result[name] = dict(samples=len(i), maxMm=absolute.max(axis=0).tolist(),
+                            p95Mm=np.percentile(absolute, 95, axis=0).tolist())
+        if absolute.max() > spacing[2] / 2 + 0.006:
+            raise ValueError('distance mismatch exceeds voxel rounding bound')
+    return result
+
+
 def run():
     root = Path(os.environ['ATLAS_RUN'])
     data = Path(os.environ['ATLAS_DATA'])
@@ -153,6 +180,7 @@ def run():
         result = dict(slicer=slicer.app.applicationVersion, revision=slicer.app.repositoryRevision)
         result['territory'] = compare_territory(bits & 1 > 0, spacing, folder)
         result['volumetry'] = volumetry(folder, bits & 1 > 0, spacing)
+        result['distance'] = check_distances(folder, bits, spacing)
         for name, bit in [('PV', 2), ('HV', 4)]:
             tree = json.loads((folder / (name + '.json')).read_text())
             result[name] = compare_line((bits & (1 | bit)) == (1 | bit), spacing, tree)

@@ -128,6 +128,7 @@ def plan_bundle(run):
                 packed |= removed.astype('u1') << i
             if kind in ('plane', 'bezier'):
                 plan['slicerMl'] = slicer['volumetry'][kind]
+                plan['uvCheck'] = slicer['distance'][kind]
                 uv = np.load(folder / (kind + '-uv.npy'))
                 (OUT / f'{case}-{kind}.bits').write_bytes(gzip.compress(uv.tobytes(), mtime=0))
         write_json(case + '-plans.json', dict(mode='reference', plans=plans, version=2,

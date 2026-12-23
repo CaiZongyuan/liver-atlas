@@ -205,6 +205,23 @@ export async function mountPlanning(slug, id, viewer, signal) {
         " " +
         ml(p.liverMl - p.slicerMl.retained - p.slicerMl.removed) +
         "</p>";
+    if (map) {
+      const qc = p.uvCheck;
+      message +=
+        "<p>Slicer-Liver · " +
+        qc.samples +
+        " " +
+        t("in-liver samples", "个肝内采样点") +
+        "</p>" +
+        table(
+          [t("Distance", "距离"), "P95 Δ mm", "Max Δ mm"],
+          [t("Lesions", "病灶"), "PV", "HV"].map((v, n) => [
+            v,
+            qc.p95Mm[n].toFixed(3),
+            qc.maxMm[n].toFixed(3),
+          ]),
+        );
+    }
     $("#detail").innerHTML =
       "<p>" +
       message +
