@@ -105,5 +105,19 @@ export async function mountSplit(id, signal) {
     z = k;
     paint();
   });
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (d.view && ["auto", "ref", "diff", "raw"].includes(d.view)) {
+        view = d.view;
+        for (const b of $("#splitMode").children)
+          b.setAttribute("aria-pressed", String(b.dataset.option === view));
+      }
+      if (d.peak) z = peak;
+      paint();
+    },
+    { signal },
+  );
   paint();
 }

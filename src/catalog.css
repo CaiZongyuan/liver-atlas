@@ -7,9 +7,16 @@
 }
 .overview > div {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
   margin-top: 32px;
+}
+.overview > div > a {
+  display: block;
+  min-width: 0;
+}
+.overview > div > a:hover img {
+  transform: translateY(-2px);
 }
 .overview img,
 .cover img {
@@ -19,6 +26,7 @@
   object-fit: cover;
   border-radius: 12px;
   background: #ece9e0;
+  transition: transform 0.2s ease;
 }
 .overview h3 {
   display: flex;

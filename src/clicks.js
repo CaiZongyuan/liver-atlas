@@ -139,5 +139,24 @@ export async function mountClicks(id, signal) {
     k = row.actions[0]?.kji[0] ?? k;
     paint();
   };
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (typeof d.sign === "number" && !shown) {
+        positive = !!d.sign;
+        for (const b of $("#sign").children)
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.option === String(d.sign)),
+          );
+      }
+      if (d.toggleMask && !shown) {
+        showMask = !showMask;
+      }
+      paint();
+    },
+    { signal },
+  );
   paint();
 }

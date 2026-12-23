@@ -1,5 +1,6 @@
 import { t } from "./common.js";
 import { researchChapters, researchGuide } from "./chapters.js";
+import { z2hGuide } from "./lessons-z2h.js";
 export const curriculum = () => [
   [
     t("Reading and reconstruction", "阅片与重建"),
@@ -150,6 +151,8 @@ export const curriculum = () => [
 export const course = () => curriculum().flatMap(([, items]) => items);
 
 export function guide(id) {
+  const upgraded = z2hGuide(id);
+  if (upgraded) return upgraded;
   if (researchChapters().some(([key]) => key === id)) return researchGuide(id);
   const block = (a, b, c, d) => `<h3>${t(a, b)}</h3><p>${t(c, d)}</p>`;
   switch (id) {

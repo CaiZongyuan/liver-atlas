@@ -40,7 +40,7 @@ export function pointOnSlice(event, c) {
   if (x >= 0 && x < w && y >= 0 && y < h) return [y, x];
 }
 
-function grid(c, scan) {
+function grid(c, scan, signal) {
   const [, , w] = c.shape;
   const [dz, dy, dx] = c.sp;
   let k = c.tumor.z,
@@ -105,6 +105,21 @@ function grid(c, scan) {
       draw();
     }
   };
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      if (e.detail?.bit === 1 || e.detail?.bit === 8) {
+        bit = e.detail.bit;
+        for (const b of $("#which").children)
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.option === String(bit)),
+          );
+        draw();
+      }
+    },
+    { signal },
+  );
   draw();
 }
 
@@ -129,7 +144,7 @@ export async function mountArena(slug, id, signal) {
     slug === "arena" ? modelData(id) : null,
   ]);
   if (signal.aborted) return;
-  if (slug === "grid") return grid(c, scan);
+  if (slug === "grid") return grid(c, scan, signal);
   const { data, masks } = bundle;
   const names = ["008", "591"];
   const host = $("#lab");
@@ -300,5 +315,31 @@ export async function mountArena(slug, id, signal) {
     k = z;
     paint();
   });
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (typeof d.model === "number") {
+        model = d.model;
+        focus = null;
+        for (const b of $("#model").children)
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.option === String(model)),
+          );
+      }
+      if (d.threshold && ["0.1", "0.25", "0.5"].includes(String(d.threshold))) {
+        threshold = String(d.threshold);
+        focus = null;
+        for (const b of $("#threshold").children)
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.option === threshold),
+          );
+      }
+      render();
+    },
+    { signal },
+  );
   render();
 }

@@ -39,6 +39,7 @@ import {
 } from "lucide";
 import { chinese, t, repo, link, $, icon, cases, caseName } from "./common.js";
 import { course, guide } from "./course.js";
+import { z2hIntro, mountZ2h } from "./lessons-z2h.js";
 import { scan, anatomy, network, segments, plan } from "./lab.js";
 import {
   references,
@@ -134,7 +135,7 @@ function lesson(slug, idx, id) {
   ].includes(slug);
   const next = lessons[idx + 1];
   const lab = experiment(slug);
-  return `<div class="lessonBar"><a href="${link("course")}">${icon("arrow-left")}${t("All chapters", "全部章节")}</a><select id="lessonSelect" aria-label="${t("Chapter", "章节")}">${lessons.map(([k, v], i) => `<option value="${k}" ${slug === k ? "selected" : ""}>${numbers(i)}　${v}</option>`).join("")}</select></div><div class="lesson${lab ? " volume-lab" : ""}"><article><div class="eyebrow">${t("CHAPTER", "章节")} ${numbers(idx)} / ${lessons.length}</div><h1>${name}</h1><p class="intro">${lab?.intro ?? sub}</p>${["plan", "compare", "lesions"].includes(slug) && cases[id].whole ? `<a class="secondary" href="${link("review/" + id)}">${t("Review this case", "进入本例术前复核")}${icon("arrow-right")}</a>` : ""}${lab?.body ?? guide(slug)}${slug === "veins" ? vesselResults(cases[id]) : ""}${slug === "plan" ? planning(cases[id]) : ""}</article><aside><div class="between"><b>${lab?.label ?? t("Interactive lab", "交互实验")}</b>${lab ? `<span class="mono">${lab.source}</span>` : ["network", "cohort"].includes(slug) ? "" : `<select id="case" aria-label="${t("Case", "病例")}">${available.map((k) => `<option value="${k}" ${k === id ? "selected" : ""}>${caseName(k)}</option>`).join("")}</select>`}</div>${hasScene ? viewer() : ""}${slug === "veins" ? `<p class="caption">${t("3D shows combined errors or a selected reference tree. The CT below checks coverage within that tree.", "三维显示合并误差或选定的参考静脉。下方 CT 核对该静脉内的覆盖。")}</p>` : ""}<div id="lab">${lab?.lab ?? ""}</div></aside></div>${slug === "veins" || slug === "compare" ? `<div class="research">${benchmark()}</div>` : ""}<div class="between pageEnd"><a href="${link(idx ? lessons[idx - 1][0] : "home")}">${icon("arrow-left")}${lessons[idx - 1]?.[1] ?? t("Home", "首页")}</a><a class="solid" href="${link(next?.[0] || "sources")}">${next?.[1] || t("Resources", "学习资源")}${icon("arrow-right")}</a></div>`;
+  return `<div class="lessonBar"><a href="${link("course")}">${icon("arrow-left")}${t("All chapters", "全部章节")}</a><select id="lessonSelect" aria-label="${t("Chapter", "章节")}">${lessons.map(([k, v], i) => `<option value="${k}" ${slug === k ? "selected" : ""}>${numbers(i)}　${v}</option>`).join("")}</select></div><div class="lesson${lab ? " volume-lab" : ""}"><article><div class="eyebrow">${t("CHAPTER", "章节")} ${numbers(idx)} / ${lessons.length}</div><h1>${name}</h1><p class="intro">${lab?.intro ?? z2hIntro(slug) ?? sub}</p>${["plan", "compare", "lesions"].includes(slug) && cases[id].whole ? `<a class="secondary" href="${link("review/" + id)}">${t("Review this case", "进入本例术前复核")}${icon("arrow-right")}</a>` : ""}${lab?.body ?? guide(slug)}${slug === "veins" ? vesselResults(cases[id]) : ""}${slug === "plan" ? planning(cases[id]) : ""}</article><aside><div class="between"><b>${lab?.label ?? t("Interactive lab", "交互实验")}</b>${lab ? `<span class="mono">${lab.source}</span>` : ["network", "cohort"].includes(slug) ? "" : `<select id="case" aria-label="${t("Case", "病例")}">${available.map((k) => `<option value="${k}" ${k === id ? "selected" : ""}>${caseName(k)}</option>`).join("")}</select>`}</div>${hasScene ? viewer() : ""}${slug === "veins" ? `<p class="caption">${t("3D shows combined errors or a selected reference tree. The CT below checks coverage within that tree.", "三维显示合并误差或选定的参考静脉。下方 CT 核对该静脉内的覆盖。")}</p>` : ""}<div id="lab">${lab?.lab ?? ""}</div></aside></div>${slug === "veins" || slug === "compare" ? `<div class="research">${benchmark()}</div>` : ""}<div class="between pageEnd"><a href="${link(idx ? lessons[idx - 1][0] : "home")}">${icon("arrow-left")}${lessons[idx - 1]?.[1] ?? t("Home", "首页")}</a><a class="solid" href="${link(next?.[0] || "sources")}">${next?.[1] || t("Resources", "学习资源")}${icon("arrow-right")}</a></div>`;
 }
 async function render() {
   controller?.abort();
@@ -181,7 +182,8 @@ async function render() {
       (location.hash = link(`${slug}/${e.target.value}`));
   if ($("#csv")) $("#csv").onclick = download;
   if (slug === "course") return mountCatalog(signal);
-  if (part === "e00") return mountExperiment(slug);
+  if (idx >= 0) mountZ2h(slug, $("article"), signal);
+  if (part === "e00") return mountExperiment(slug, signal);
   if (slug === "cohort") {
     const { mountCohort } = await import("./cohort.js");
     if (!signal.aborted) return mountCohort(signal);
@@ -236,10 +238,14 @@ async function render() {
     if (signal.aborted) return;
     if (!draw && !["compare", "veins"].includes(slug)) return;
     if (idx === -1 || slug === "reconstruct")
-      return anatomy(idx === -1 ? $(".organ-buttons") : $("#lab"), draw);
+      return anatomy(
+        idx === -1 ? $(".organ-buttons") : $("#lab"),
+        draw,
+        signal,
+      );
   }
   if (slug === "network") await network($("#lab"), signal);
-  if (slug === "segments") segments($("#lab"), draw, c);
+  if (slug === "segments") segments($("#lab"), draw, c, signal);
   if (slug === "plan") plan($("#lab"), draw, c, signal, id);
   if (["compare", "slicer", "veins", "lesions"].includes(slug))
     await scan($("#lab"), id, c, slug, signal, draw);

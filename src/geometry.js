@@ -269,5 +269,18 @@ export async function mountGeometry(slug, id, viewer, signal) {
     if (match && best <= 8) select(...match);
   };
   if (regions) regions.controls(paint);
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (d.system === "PV" || d.system === "HV") {
+        for (const b of $("#system").children)
+          b.setAttribute("aria-pressed", String(b.dataset.option === d.system));
+        switchSystem(d.system);
+      }
+      if (d.longest) longest();
+    },
+    { signal },
+  );
   switchSystem(system);
 }

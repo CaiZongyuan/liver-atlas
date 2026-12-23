@@ -413,5 +413,36 @@ export async function mountPlanning(slug, id, viewer, signal) {
         limitations: ["geometric estimates", "unknown perfusion"],
       });
   }
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (
+        typeof d.plan === "number" &&
+        (!map || d.plan === 1 || d.plan === 3)
+      ) {
+        for (const b of $("#plans").children)
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.option === String(d.plan)),
+          );
+        change(d.plan);
+      }
+      if (
+        map &&
+        typeof d.channel === "number" &&
+        [2, 3, 4].includes(d.channel)
+      ) {
+        channel = d.channel;
+        for (const b of $("#distance").children)
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.option === String(channel)),
+          );
+        mapView();
+      }
+    },
+    { signal },
+  );
   change(plan);
 }

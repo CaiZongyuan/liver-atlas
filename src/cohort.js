@@ -175,5 +175,16 @@ export async function mountCohort(signal) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (d.subset && groups[d.subset]) {
+        $("#subset").value = d.subset;
+        update();
+      }
+    },
+    { signal },
+  );
   update();
 }

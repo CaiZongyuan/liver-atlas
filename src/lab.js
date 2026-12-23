@@ -17,7 +17,7 @@ import {
 } from "./common.js";
 
 const fixed = (v) => v.toFixed(3);
-export function anatomy(host, draw) {
+export function anatomy(host, draw, signal) {
   const keys = ["liver", "pv", "hv", "tumor"];
   const names = [
     t("Liver", "肝脏"),
@@ -43,8 +43,31 @@ export function anatomy(host, draw) {
         update();
       }),
   );
+  if (signal) {
+    window.addEventListener(
+      "liver:sync",
+      (e) => {
+        const d = e.detail || {};
+        if (Array.isArray(d.hidden)) {
+          hidden.clear();
+          d.hidden.forEach((k) => hidden.add(k));
+          host
+            .querySelectorAll("button[data-organ]")
+            .forEach((b) =>
+              b.setAttribute(
+                "aria-pressed",
+                String(!hidden.has(b.dataset.organ)),
+              ),
+            );
+        }
+        if (typeof d.opacity === "number") slider.value = d.opacity;
+        update();
+      },
+      { signal },
+    );
+  }
 }
-export function segments(host, draw, c) {
+export function segments(host, draw, c, signal) {
   const ml = (n) => (n * c.unit).toFixed(1);
   let focus = 0;
   const names = t(
@@ -95,6 +118,21 @@ export function segments(host, draw, c) {
         draw({ focus });
       }),
   );
+  if (signal) {
+    window.addEventListener(
+      "liver:sync",
+      (e) => {
+        if (typeof e.detail?.focus === "number") {
+          focus = e.detail.focus;
+          rows.forEach((r, j) =>
+            r.classList.toggle("selected", focus === j + 1),
+          );
+          draw({ focus });
+        }
+      },
+      { signal },
+    );
+  }
 }
 export function plan(host, draw, c, signal, id) {
   let removed = practiceSelections.get(id) ?? presets[2],
@@ -191,6 +229,26 @@ export function plan(host, draw, c, signal, id) {
     render();
   };
   $("#overlay").onchange = render;
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (typeof d.preset === "number" && presets[d.preset]) {
+        change(presets[d.preset]);
+      }
+      if (typeof d.remnant === "boolean") {
+        $("#overlay").checked = d.remnant;
+        render();
+      }
+      if (d.play) {
+        if (progress === 1) progress = 0;
+        playing = true;
+        start = performance.now() - progress * 6500;
+        frame = requestAnimationFrame(tick);
+      }
+    },
+    { signal },
+  );
   signal.addEventListener("abort", stop, { once: true });
   change(removed);
 }
@@ -395,6 +453,35 @@ export async function scan(host, id, c, mode, signal, draw) {
     z = +e.target.value;
     paint();
   };
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      let changedType = false;
+      if (d.type && buttons.some(([k]) => k === d.type)) {
+        type = d.type;
+        changedType = true;
+        for (const b of $("#target").children)
+          b.setAttribute("aria-pressed", String(b.dataset.option === type));
+      }
+      if (d.layer && layers.some(([k]) => k === d.layer)) {
+        layer = d.layer;
+        for (const b of $("#layer").children)
+          b.setAttribute("aria-pressed", String(b.dataset.option === layer));
+      }
+      if (changedType) {
+        refresh();
+        return;
+      }
+      if (d.jump === "tumor") z = c.tumor.z;
+      else if (d.jump === "mid") z = Math.floor(depth * 0.55);
+      else if (typeof d.z === "number")
+        z = Math.max(0, Math.min(depth - 1, d.z));
+      paint();
+      draw?.({ compare: type, layer: layer === "raw" ? "reference" : layer });
+    },
+    { signal },
+  );
   refresh();
 }
 export async function network(host, signal) {
@@ -445,6 +532,10 @@ export async function network(host, signal) {
         ? t("Patch prediction", "局部预测")
         : `${stage} · ${[32, 64, 128, 256, 320, 320][+stage[1]]} ${t("channels", "通道")}`;
   }
+  function syncButtons(container, val) {
+    for (const b of container.children)
+      b.setAttribute("aria-pressed", String(b.dataset.option === String(val)));
+  }
   choose(
     $("#model"),
     [
@@ -467,17 +558,20 @@ export async function network(host, signal) {
       "E3",
       "E4",
       "E5",
-      "D0",
-      "D1",
-      "D2",
-      "D3",
       "D4",
+      "D3",
+      "D2",
+      "D1",
+      "D0",
       "output",
     ].map((n) => [n, n === "output" ? t("Out", "输出") : n]),
     stage,
     (v) => {
       stage = v;
       maps();
+      window.dispatchEvent(
+        new CustomEvent("liver:stage-changed", { detail: { stage } }),
+      );
     },
   );
   choose(
@@ -494,6 +588,36 @@ export async function network(host, signal) {
     },
   );
   $("#epoch").oninput = plot;
+  window.addEventListener(
+    "liver:sync",
+    (e) => {
+      const d = e.detail || {};
+      if (d.model && (d.model === "008" || d.model === "570")) {
+        net = d.model;
+        syncButtons($("#model"), net);
+      }
+      if (d.stage) {
+        stage = d.stage;
+        syncButtons($("#stage"), stage);
+        window.dispatchEvent(
+          new CustomEvent("liver:stage-changed", { detail: { stage } }),
+        );
+      }
+      if (
+        d.metric &&
+        ["mean_fg_dice", "train_losses", "lrs"].includes(d.metric)
+      ) {
+        metric = d.metric;
+        syncButtons($("#metric"), metric);
+      }
+      if (typeof d.epoch === "number") {
+        $("#epoch").value = Math.max(1, Math.min(1000, d.epoch));
+      }
+      maps();
+      plot();
+    },
+    { signal },
+  );
   maps();
   plot();
 }
