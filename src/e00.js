@@ -1,6 +1,6 @@
 import { mountSpacing, mountTerritory } from "./spatial-exercises.js";
 import { samples, mountRay } from "./ray.js";
-import { t } from "./common.js";
+import { $, t } from "./common.js";
 import { E00_INTROS, e00Guide } from "./z2h-e00.js";
 import "./e00.css";
 
@@ -65,20 +65,19 @@ export function experiment(key) {
       };
     case "e00/liver":
       return {
-        label: t("Resection comparison", "切面与保留量"),
-        source: "Slicer-Liver · 000",
+        label: t("Live 3D Bézier resection", "实时 3D 贝塞尔切肝实验"),
+        source: "Case 01–03 · WebGL",
         intro,
         body,
-        lab: `<div class="samples" id="cut-options"><button>${t("Plane", "平面")}</button><button>${t("Curved surface", "曲面")}</button></div>
-        <div id="cut-values" aria-live="polite"></div><figure class="wipe"><div class="wipe-frame"><img id="cut-view" src="./e00/flat.webp" alt=""></div><p>${t("Same camera and two fixed seeds · whole liver 2,806.86 mL", "固定镜头和两侧标记点 · 全肝 2,806.86 mL")}</p></figure>`,
+        lab: `<p class="caption">${t("Loading 3D liver and voxel grid…", "正在载入三维肝脏与体素网格…")}</p>`,
       };
     case "e00/map":
       return {
-        label: t("Surface orientation", "切面方向"),
-        source: "Resectogram",
+        label: t("Live 3D ↔ 2D Resectogram", "3D ↔ 2D 实时切除面展开图"),
+        source: "Case 01–03 · Resectogram",
         intro,
         body,
-        lab: `${compare("rmap", "mirror", t("Original", "原方向"), t("Mirrored", "镜像"), t("Curved cut · four distance channels", "同一曲面 · 四通道距离图"))}`,
+        lab: `<p class="caption">${t("Loading 3D cutting sheet and distance maps…", "正在载入三维切面与距离展开图…")}</p>`,
       };
     case "e00/territory":
       return {
@@ -91,39 +90,21 @@ export function experiment(key) {
   }
 }
 
-function mountCut(signal) {
-  const cuts = [
-    ["flat", "2,282.98", "81.34", "515.65", "8.23"],
-    ["bent", "2,371.32", "84.48", "427.87", "7.66"],
-  ];
-  const choices = document.querySelectorAll("#cut-options button");
-  function selectCut(index) {
-    const [image, kept, percent, removed, rest] = cuts[index];
-    choices.forEach((button, i) =>
-      button.setAttribute("aria-pressed", i === index),
-    );
-    const view = document.querySelector("#cut-view");
-    view.src = `./e00/${image}.webp`;
-    view.alt = choices[index].textContent;
-    document.querySelector("#cut-values").innerHTML =
-      `<strong>${t("Retained", "保留侧")} ${kept} mL · ${percent}%</strong><p>${t("Removed", "模拟移除侧")} ${removed} mL · ${t("Unassigned", "未归入两侧")} ${rest} mL</p>`;
-  }
-  choices.forEach((button, i) => (button.onclick = () => selectCut(i)));
-  window.addEventListener(
-    "liver:sync",
-    (e) => {
-      if (typeof e.detail?.cut === "number" && cuts[e.detail.cut]) {
-        selectCut(e.detail.cut);
-      }
-    },
-    { signal },
-  );
-  selectCut(0);
-}
-
-export function mountExperiment(key, signal) {
+export async function mountExperiment(key, signal, viewerHtml) {
   if (key === "e00/liver-distance") return mountSpacing();
   if (key === "e00/territory") return mountTerritory();
+  if (key === "e00/liver") {
+    const { mountLiveBezierLab } = await import("./resection-lab.js");
+    if (!signal.aborted)
+      return mountLiveBezierLab($("#lab"), viewerHtml, signal);
+    return;
+  }
+  if (key === "e00/map") {
+    const { mountLiveResectogramLab } = await import("./resection-lab.js");
+    if (!signal.aborted)
+      return mountLiveResectogramLab($("#lab"), viewerHtml, signal);
+    return;
+  }
   const ray = document.querySelector(".ray");
   if (ray)
     mountRay(ray).catch(() => {
@@ -132,7 +113,6 @@ export function mountExperiment(key, signal) {
         "切片未加载，请刷新重试。",
       );
     });
-  if (key === "e00/liver") return mountCut(signal);
   document.querySelectorAll(".wipe input").forEach((input) => {
     input.oninput = () =>
       input.parentElement.style.setProperty("--split", input.value + "%");

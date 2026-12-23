@@ -159,3 +159,109 @@
 .exercise input {
   min-width: 0;
 }
+
+/* Live 3D Bézier & 3D↔2D Resectogram interactive labs (Lessons 13 & 14) */
+.rlab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rlab-sliders {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.rlab-axial-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rlab-ct {
+  height: clamp(190px, 26vh, 270px);
+}
+.rlab-flip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rlab-flip-row button {
+  padding: 8px 13px;
+  font-size: 13px;
+}
+
+/* Four-quadrant Slicer-Liver colored border frame around the 2D Resectogram */
+.rmap-frame {
+  position: relative;
+  padding: 8px;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, #2fd4d4 50%, #f07c19 50%) top / 100% 8px no-repeat,
+    linear-gradient(90deg, #9b3be8 50%, #27d93a 50%) bottom / 100% 8px no-repeat,
+    linear-gradient(180deg, #2fd4d4 50%, #9b3be8 50%) left / 8px 100% no-repeat,
+    linear-gradient(180deg, #f07c19 50%, #27d93a 50%) right / 8px 100% no-repeat,
+    #1b1c19;
+}
+.rmap-frame.mirrored {
+  background:
+    linear-gradient(90deg, #f07c19 50%, #2fd4d4 50%) top / 100% 8px no-repeat,
+    linear-gradient(90deg, #27d93a 50%, #9b3be8 50%) bottom / 100% 8px no-repeat,
+    linear-gradient(180deg, #f07c19 50%, #27d93a 50%) left / 8px 100% no-repeat,
+    linear-gradient(180deg, #2fd4d4 50%, #9b3be8 50%) right / 8px 100% no-repeat,
+    #1b1c19;
+}
+.rmap-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  border-radius: 3px;
+}
+#rmap-margin-row[hidden] {
+  display: none;
+}
+.rlab-slicer-ref {
+  margin-top: 14px;
+  margin-bottom: 0;
+}
+
+/* 5-color Stamp Decoding Card in Lesson 14 */
+.rmap-decode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 16px 0 22px;
+}
+.rmap-decode-item {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fffefa;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #46443d;
+}
+.rmap-decode-item b {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.rmap-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .rmap-decode-grid {
+    grid-template-columns: 1fr;
+  }
+}

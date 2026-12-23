@@ -183,7 +183,11 @@ async function render() {
   if ($("#csv")) $("#csv").onclick = download;
   if (slug === "course") return mountCatalog(signal);
   if (idx >= 0) mountZ2h(slug, $("article"), signal);
-  if (part === "e00") return mountExperiment(slug, signal);
+  if (part === "e00") {
+    await mountExperiment(slug, signal, viewer);
+    if (!signal.aborted) createIcons({ icons });
+    return;
+  }
   if (slug === "cohort") {
     const { mountCohort } = await import("./cohort.js");
     if (!signal.aborted) return mountCohort(signal);

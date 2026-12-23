@@ -108,11 +108,11 @@ export async function createViewer(host, id, mode, signal, sync) {
     objects.cursor = ring;
     model.add(ring);
   }
-  const overlay = ["risk", "dual", "graph", "surface"].includes(mode)
+  const overlay = ["risk", "dual", "graph", "surface", "bezier"].includes(mode)
     ? overlays(model, center)
     : null;
-  let pitch = 0.12,
-    yaw = -0.35,
+  let pitch = mode === "bezier" ? 0.1 : 0.12,
+    yaw = mode === "bezier" ? -1.22 : -0.35,
     zoom = 1,
     drag = null,
     active = {};
@@ -159,6 +159,8 @@ export async function createViewer(host, id, mode, signal, sync) {
       m.visible = false;
       m.position.set(0, 0, 0);
     }
+    if (typeof opt.yaw === "number") yaw = opt.yaw;
+    if (typeof opt.pitch === "number") pitch = opt.pitch;
     model.rotation.set(
       pitch,
       yaw + Math.sin(progress * Math.PI) * 0.65,
@@ -185,6 +187,11 @@ export async function createViewer(host, id, mode, signal, sync) {
         ring.quaternion.copy(model.quaternion).invert();
         ring.visible = true;
       }
+    } else if (mode === "bezier") {
+      show("liver", colors.liver, 0.14, 2);
+      show("tumor", colors.tumor, 0.95, 2);
+      show("pv", colors.pv, 0.72, 1);
+      show("hv", colors.hv, 0.72, 1);
     } else if (mode === "surface") {
       show("liver", colors.liver, 0.12, 2);
       show("tumor", colors.tumor, 0.9, 2);
@@ -346,8 +353,8 @@ export async function createViewer(host, id, mode, signal, sync) {
     .querySelectorAll("[data-zoom]")
     .forEach((b) => (b.onclick = () => scale(+b.dataset.zoom)));
   host.querySelector("[data-reset]").onclick = () => {
-    pitch = 0.12;
-    yaw = -0.35;
+    pitch = mode === "bezier" ? 0.1 : 0.12;
+    yaw = mode === "bezier" ? -1.22 : -0.35;
     zoom = 1;
     changed();
   };

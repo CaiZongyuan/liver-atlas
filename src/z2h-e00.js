@@ -46,13 +46,13 @@ export const E00_INTROS = {
     ),
   "e00/liver": () =>
     t(
-      "Surgeons rarely cut a liver with a flat guillotine—curving around a major vein can save tens of milliliters of healthy parenchyma. Here we move the four inner pink control points of a bicubic Bézier patch by 22.5 mm, predict the exact 12.66 mm center bend from first principles, and solve the mystery of the 'missing 8 mL'.",
-      "外科手术很少像铡刀一样切一刀纯平面——沿着大血管稍微拐个弯，就能保住几十毫升宝贵的健康肝组织。这一课我们把三次贝塞尔曲面中央四个粉色控制点挪动 22.5 mm，从零算出曲面中心为何只鼓起 12.66 mm，顺手破案「两侧相加为什么少了 ~8 mL」。",
+      "Surgeons rarely slice a liver with a rigid guillotine plane—curving around a major vein can save tens of milliliters of healthy parenchyma. Drag the live 3D Bézier sliders on the right to flex a real green surgical sheet right inside the liver, watch exact voxel remnant & residual lesion volumes update in milliseconds, and derive why the center bends by exactly 9/16 · Δ.",
+      "外科手术很少像铡刀一样切一刀纯平面——沿着大血管稍微拐个弯，就能保住几十毫升宝贵的健康肝组织。直接在右侧拖动实时滑块，亲手把三维肝脏里的绿色手术切面弯出弧度，毫秒级查看保留肝与残留病灶的真实体素变化，并从零推导出曲面中心为何只鼓起 9/16 · Δ。",
     ),
   "e00/map": () =>
     t(
-      "Once a surgical cut surface is curved in 3D, how do you tell a surgeon where the hidden veins lie just millimeters beneath the blade? Flatten the curved patch into a 2D Resectogram—then watch out for the two classic flattening traps: mirror orientation and area distortion.",
-      "切面在三维空间里弯起来之后，怎样让术者一眼看清刀面底下几毫米处藏着哪条静脉？把曲面展开铺成一张二维 Resectogram！但铺平任何曲面都有两个经典陷阱：镜像左右颠倒，以及像世界地图一样的面积拉伸畸变。",
+      "Think of a Resectogram as a 'stamp rubbing' of the surgical cut face: pull Lesson 13's curved green 3D blade out of the liver, flatten it onto a table, and see every vessel and tumor safety zone stamped onto the blade! Move your mouse across the live 2D map on the right to glide the yellow ball across the 3D sheet—then hit Flip to watch both the 3D liver and the 2D map mirror in lockstep.",
+      "把「切除面展开图（Resectogram）」想成手术刀面的一张「拓印画」：把上一课那块弯弯的绿色三维切面从肝脏里抽出来摊平，直接看这一刀切过、擦过了哪些血管与病灶安全圈！把鼠标滑过右侧 2D 展开图，上方 3D 刀面上的黄球会实时同步移动——再点一下「翻转观察侧」，亲眼看懂镜像为什么是外科刚需。",
     ),
 };
 
@@ -514,76 +514,86 @@ owner = branch_ids[idx]
       return (
         brief({
           time: t(
-            "~7 min · Curved Bézier resections",
-            "约 7 分钟 · 贝塞尔曲面切除",
+            "~7 min · Live 3D curved resection",
+            "约 7 分钟 · 实时 3D 曲面切肝",
           ),
           level: t(
-            "Interactive Bézier weight toy + Plane/Curve switch",
-            "含贝塞尔控制点交互玩具 + 实测切面切换",
+            "Real-time 3D Bézier sheet + exact voxel volume",
+            "含实时 3D 弯曲刀面 + 毫秒级体素重算",
           ),
           goals: [
             t(
-              "Derive from Bernstein weights why moving the 4 inner control points by 22.5 mm bends the center by exactly 22.5 × (3/4)² = 12.66 mm.",
-              "用三次 Bernstein 权重手算明白：为什么粉色控制点拖 22.5 mm，绿色曲面正中央只鼓起 12.66 mm。",
+              "Drag a real 4×4 bicubic Bézier cutting sheet live inside a 3D liver and watch retained parenchyma vs residual tumor respond instantly.",
+              "在右侧实时拖动 4×4 贝塞尔切面的弯曲度与左右位置，亲眼看三维绿面变形、轴位白线弯曲、残肝与残留病灶实时联动。",
             ),
             t(
-              "Solve the volume-balance puzzle: where did the ~8 mL 'unassigned' tissue go when Slicer-Liver split the liver from two seeds?",
-              "破解体积守恒之谜：为什么 Slicer-Liver 算出的「保留侧 + 移除侧」加起来比全肝少了 ~8 mL？",
+              "Derive from Bernstein weights why moving the 4 inner pink control dots by Δ bends the surface center by exactly (3/4)² · Δ = 9/16 · Δ.",
+              "用三次 Bernstein 权重手算明白：为什么粉色控制点拖 Δ mm，绿色曲面正中央只鼓起 9/16 · Δ。",
+            ),
+            t(
+              "Compare live exact voxel-center math against the original Slicer-Liver two-seed capture (and solve where the ~8 mL unassigned gap goes).",
+              "对照原版 Slicer-Liver 实测数据，搞懂「逐体素半空间守恒」和「双种子连通生长留出 ~8 mL 未归属」的底层差异。",
             ),
           ],
         }) +
-        `<h3>${t("1. Why the surface center moves only 9/16 as far as the pink dots", "一、粉色控制点挪了 22.5 mm，绿色曲面中心为什么只偏 12.66 mm？")}</h3>` +
+        `<h3>${t("1. Bend a real surgical cut live in 3D", "一、亲手在右侧把平面切弯成曲面，看看保住了多少肝？")}</h3>` +
         `<p>${t(
-          "In Lesson 12 we removed whole Couinaud segments. Real liver surgery is subtler: Slicer-Liver lets you bend a flexible <b>4 × 4 bicubic Bézier patch</b> (16 control points) right around critical vessels. Pin the 12 outer rim points in place and push the 4 inner pink points by <b>22.5 mm</b>. Why doesn't the center jump 22.5 mm too? Because a cubic Bézier curve blends all four points along each axis with midpoint weights <code>(1/8, 3/8, 3/8, 1/8)</code>. The two moved middle points carry <code>6/8 = 3/4</code> along U and <code>3/4</code> along V—so in 2D, the center moves by <code>22.5 × (3/4) × (3/4) = 22.5 × 9/16 ≈ 12.66 mm</code>!",
-          "第 12 课是按整段「大块移除」，真实手术却常常需要绕开主干静脉走一条弧线。Slicer-Liver 用一张 <b>4 × 4 双三次贝塞尔曲面</b>（16 个控制点）来定义弹性手术刀面：把外圈 12 个点钉死，只把中央 4 个粉色点平移 <b>22.5 mm</b>。为什么曲面中心没有跟着跑 22.5 mm？因为三次贝塞尔在中点的四个权重是 <code>1/8, 3/8, 3/8, 1/8</code>：被移动的中间两点占 <code>6/8 = 3/4</code>，纵横两个方向相乘就是 <code>(3/4)² = 9/16</code>——算出来正好是 <code>22.5 × 9/16 ≈ 12.66 mm</code>！",
+          "In Lesson 12 you could only toggle rigid whole Couinaud segments. Now grab the <b>Center bend Δ</b> and <b>Plane shift</b> sliders on the right: you are deforming a real <b>4 × 4 bicubic Bézier surface</b> right inside Case 01's 3D liver, while the browser recomputes exact voxel-level retained liver and residual lesion volumes in under a millisecond—and bends the white cut line on the axial CT slice below in real time! Notice also the four colored borders (cyan, orange, purple, green) framing the green sheet—they are the orientation compass we will unfold in Lesson 14.",
+          "第 12 课只能一整段一整段地「大块移除」，真实手术却常常需要绕开关键静脉走一条流畅弧线。现在直接去拉右侧的<b>中央四点弯曲 Δ</b>和<b>切面平移</b>滑块：绿色 4×4 贝塞尔手术切面会在真实三维肝脏里实时鼓起或凹陷，下方的轴位 CT 白线同步弯折，浏览器在不到 1 毫秒内重算精确到单个体素的保留肝和残留病灶！顺便留意绿色方板四周的青/橙/紫/绿四色边框——下一课展开它时它们就是防迷路的指南针。",
         )}</p>` +
-        bezierToyLab(22.5) +
         callout(
           "try",
           t(
-            "Switch between Plane and Curved surface on the right",
-            "一键在右侧实测图上对比平面切与曲面切",
+            "Test three live 3D cut shapes on Case 01",
+            "一键在右侧 3D 肝脏里切换三种实时切面",
           ),
-          `<p>${t(
-            "Both captures keep the camera and two interior seeds fixed on the same 2,806.86 mL liver. Bending the sheet spares an extra <b>+88.34 mL</b> of healthy tissue!",
-            "两张实测图保持视角和两侧种子点完全不变（全肝 2,806.86 mL）。把平面轻轻弯成曲面，直接多保住了 <b>+88.34 mL</b> 肝组织！",
-          )}</p><div class="z2h-chip-row">${chip(
-            t("Show Plane cut (2,282.98 mL)", "切到平面方案 (2,282.98 mL)"),
-            { cut: 0 },
-          )}${chip(
-            t("Show Curved cut (2,371.32 mL)", "切到曲面方案 (2,371.32 mL)"),
+          `<div class="z2h-chip-row">${chip(
+            t("Flat Plane (Δ = 0 mm)", "平面切 (Δ = 0 mm)"),
+            { delta: 0, offset: 0 },
+          )}${chip(t("Convex Curve (Δ = +32 mm)", "右凸曲面 (Δ = +32 mm)"), {
+            delta: 32,
+            offset: 0,
+          })}${chip(
+            t("Concave Liver-Sparing (Δ = −28 mm)", "左凹保肝 (Δ = −28 mm)"),
             {
-              cut: 1,
+              delta: -28,
+              offset: 0,
             },
-          )}</div>`,
+          )}${chip(t("Try Case 02", "换病例 02 试试"), { caseId: "case02" })}</div>`,
         ) +
+        `<h3>${t("2. Why the surface center moves only 9/16 as far as the 4 pink spheres", "二、为什么中间四个粉球移动 Δ，曲面正中只鼓起 9/16 · Δ？")}</h3>` +
+        `<p>${t(
+          "Watch the four bright pink inner spheres in the 3D scene as you drag Δ from 0 to +32 mm: the spheres jump out ahead of the green mesh! Why doesn't the green surface touch those inner control points? Because a cubic Bézier curve blends all four points along each axis with midpoint weights <code>(1/8, 3/8, 3/8, 1/8)</code>. The two moved inner points carry <code>6/8 = 3/4</code> along U and <code>3/4</code> along V—so in 2D, the exact center bend is <code>(3/4)² = 9/16 = 56.25%</code> of Δ (<code>+32 mm → +18.00 mm</code> on Case 01; <code>+22.5 mm → +12.66 mm</code> in the Slicer-Liver reference capture below!).",
+          "把 Δ 拖到 +32 mm，转一下右侧 3D 肝脏：你会发现中央那四个亮粉色控制球居然悬空跑在了绿色曲面前面！为什么曲面没有贴上粉色球？因为三次贝塞尔曲线在中点的四个权重是 <code>1/8, 3/8, 3/8, 1/8</code>：外圈两个固定点拉住边缘，中间两个平移点合计只占 <code>6/8 = 3/4</code>。纵横两个方向相乘就是 <code>(3/4)² = 9/16 = 56.25%</code>——所以病例 01 上控制点移 <b>32 mm</b>，曲面中心只鼓 <b>18.00 mm</b>；在下方折叠的 Slicer-Liver 原版样例里移 <b>22.5 mm</b>，中心只鼓 <b>12.66 mm</b>！",
+        )}</p>` +
+        bezierToyLab(32) +
         predict({
           id: "e00-liver-missing",
           prompt: t(
-            "Add up Slicer-Liver's curved-cut volumes on the right: 2,371.32 mL (Retained) + 427.87 mL (Removed) = 2,799.19 mL—yet the whole liver is 2,806.86 mL. Where did those missing 7.66 mL go?",
-            "把右侧曲面方案的两侧体积加起来：2,371.32（保留）+ 427.87（移除）= 2,799.19 mL，可全肝是 2,806.86 mL！凭空消失的 7.66 mL 去哪了？",
+            "Open the collapsible 'Original Slicer-Liver capture' at the bottom of the right panel. Its curved cut reports 2,371.32 mL Retained + 427.87 mL Removed = 2,799.19 mL—yet the whole liver is 2,806.86 mL! Why does our live browser lab above have 0.00 mL unassigned while Slicer-Liver leaves 7.66 mL unassigned?",
+            "展开右侧最底部的「原版 Slicer-Liver 实测截图」：曲面方案写着保留 2,371.32 + 切除 427.87 = 2,799.19 mL，可全肝是 2,806.86 mL！为什么上方浏览器实时计算是 0 遗漏，而 Slicer-Liver 会多出 7.66 mL「未归属」？",
           ),
           options: [
             {
               label: t(
-                "A. Slicer-Liver rasterizes the cut surface onto the voxel grid and grows two connected components from the two seeds—voxels sitting right on the cut barrier or in disconnected pockets stay unassigned",
-                "A. 插件把切面光栅化到体素网格当「隔离墙」，再从两个种子各自做连通生长——正好压在切面墙上或被隔断的小孤岛体素不会被任一边收编",
+                "A. Our live lab classifies every voxel strictly by its center (x <= xCut vs x > xCut), whereas Slicer-Liver rasterizes a 1-voxel barrier wall and grows connected components from two seeds—leaving wall voxels and isolated pockets unassigned",
+                "A. 上方实时计算直接按体素中心在曲面哪一侧一刀两断（严格守恒）；而 Slicer-Liver 先把曲面光栅化成 1 格厚的「隔离墙」再从两侧种子连通生长，压在墙上或被隔断的小孤岛不会被任一边收编",
               ),
               correct: true,
               feedback: t(
-                "Bullseye! That is why our pure mathematical voxel-center half-space check (which classifies every voxel cleanly without a 1-voxel barrier wall) recovers 2,375.02 mL retained with zero unassigned volume—keep both definitions clear when reporting!",
-                "破案了！相比之下，直接按每个体素中心点落在曲面哪一侧做纯数学分类，不会留下隔离墙空洞，算得曲面保留量为 2,375.02 mL。读软件报告时永远要把「未归属余量」单独列出来！",
+                "Bullseye! That explains both numbers cleanly: Slicer-Liver's seed-growth method gives 2,371.32 mL (+88.34 mL over flat) with 7.66 mL unassigned, while pure voxel-center classification on that same sample recovers 2,375.02 mL with zero gap.",
+                "彻底破案！同一例数据，Slicer-Liver 种子生长得 2,371.32 mL（比平面多保 88.34 mL，余 7.66 mL 未归属），而纯体素中心判别得 2,375.02 mL 且零遗漏。读软件报表时一定要把「未归属余量」单列出来！",
               ),
             },
             {
               label: t(
-                "B. Floating-point rounding error when multiplying by 0.703125",
+                "B. Floating-point rounding error when multiplying voxel spacing",
                 "B. 乘法过程中的浮点舍入误差",
               ),
               correct: false,
               feedback: t(
-                "Floating-point drift is tiny (millionths of a mL)—nearly 8 mL is tens of thousands of actual liver voxels sitting along the rasterized cut wall or disconnected corners!",
-                "浮点误差只有百万分之一毫升量级——将近 8 mL 可是实打实的几万个体素，它们正好压在切面墙或孤立小角上。",
+                "Floating-point drift is millionths of a mL—7.66 mL is tens of thousands of real voxels sitting along the rasterized barrier wall or disconnected corners!",
+                "浮点误差只有百万分之一毫升量级——7.66 mL 可是实打实的几万个体素，它们正好压在切面墙或孤立小角上。",
               ),
             },
           ],
@@ -594,73 +604,120 @@ owner = branch_ids[idx]
       return (
         brief({
           time: t(
-            "~5 min · Surface flattening & orientation",
-            "约 5 分钟 · 切除面展开图",
+            "~7 min · Live 3D ↔ 2D Resectogram",
+            "约 7 分钟 · 3D ↔ 2D 实时展开图",
           ),
           level: t(
-            "Interactive mirror orientation check",
-            "联动右侧原方向 / 镜像对比",
+            "Interactive stamp & heatmap + synchronized 3D flip",
+            "含拓印/热力图切换 + 3D 联动翻面",
           ),
           goals: [
             t(
-              "Read a 2D Resectogram as a flattened distance radar built directly on the curved Bézier patch.",
-              "把 Resectogram 看懂为「铺平在手术刀面上的四通道距离雷达」。",
+              "Decode every single ink color on a Resectogram in 30 seconds using the 'surgical blade stamp rubbing' mental model.",
+              "用「手术刀面拓印画」直觉，30 秒看穿展开图上黑框、黑斑、红圈、蓝线和四色边框各自代表什么。",
             ),
             t(
-              "Avoid the two classic flattening errors: mistaking screen left/right for patient left/right, and measuring millimeter distances with a 2D ruler on a stretched UV square.",
-              "避开铺平曲面的两大陷阱：把屏幕左右当患者左右，以及在被拉伸的二维展开图上直接量毫米长度。",
+              "Hover anywhere on the live 2D Resectogram to glide the yellow cursor across the 3D cutting sheet and read real millimeter clearances.",
+              "把鼠标滑过右侧 2D 展开图，实时驱动上方 3D 绿色刀面上的黄球，并读取此处距病灶/门脉/肝脉的精确毫米数。",
+            ),
+            t(
+              "Click 'Flip viewing side' to watch the 3D camera swing to the back of the cut sheet while the 2D map mirrors—making left/right orientation crystal clear.",
+              "亲手点一次「翻转观察侧」：看 3D 视角转到切面背面、2D 展开图同步镜像，一秒悟透为什么彩色边框能防左右迷失。",
             ),
           ],
         }) +
-        `<h3>${t("1. Why flatten a 3D cut surface into a square?", "一、为什么要把弯曲的三维切面「摊平」成一张方图？")}</h3>` +
+        `<h3>${t("1. First, decode the mystery: what IS that flat colored drawing?", "一、先彻底看懂：那张白底黑块红圈蓝线的图，到底在画什么？")}</h3>` +
         `<p>${t(
-          "Imagine holding a surgical cautery right against the curved cut surface from Lesson 13. You don't want to spin a 3D camera ten times just to check whether a major hepatic vein sits 2 mm beneath your blade. A <b>Resectogram</b> parameterizes the curved Bézier sheet along its native <code>(u, v)</code> rows and columns, sampling four distance channels (lesion, portal vein, hepatic vein, liver boundary) at every spot on the cut—turning a curved 3D wall into a flat surgical risk map.",
-          "想象你正拿着电刀贴在第 13 课那张弯曲切面上：你最想知道的是「我刀尖正下方几毫米有没有大肝静脉？」。<b>Resectogram（切除面展开图）</b>沿着贝塞尔曲面的两个参数方向 <code>(u, v)</code> 把曲面摊平，在每个点上采样四个距离通道（病灶、门静脉、肝静脉、肝边界），把三维切面变成一张一目了然的术中避险雷达。",
+          "If you saw Slicer-Liver's Resectogram cold, it looks like abstract modern art. Here is the one-sentence mental model that unlocks it forever: <b>imagine pulling Lesson 13's curved green 3D cutting sheet straight out of the liver, laying it flat on a desk, and looking at the ink 'stamp' left on the blade by every structure it cut or grazed!</b>",
+          "第一次看到 Slicer-Liver 那张展开图，十个人里有九个会觉得像抽象画。记住这一句大白话，立刻彻底打通：<b>把第 13 课里那块弯弯的绿色三维手术刀面从肝脏里抽出来、平铺在桌面上，看看这一刀切下去，在刀面上「拓印」出了哪些器官的印子！</b>",
         )}</p>` +
-        `<h3>${t("2. Two traps of flattening: mirror orientation & Mercator stretch", "二、摊平曲面的两个必踩陷阱：认边不认屏，看近不量长")}</h3>` +
-        `<div class="z2h-compare-cards">
-          <div class="z2h-compare-card">
-            <strong>${t("Trap 1 · Screen left ≠ Patient left", "陷阱一 · 镜像只翻屏幕，不翻解剖")}</strong>
-            <p>${t(
-              "Viewing the cut face from the resected side vs the remnant side mirrors left and right on your screen. Always anchor your eyes to the colored edge borders (e.g., the orange corner) rather than screen direction!",
-              "从切掉的一侧看切面，和从保留侧回头看切面，屏幕左右恰好互为镜像！所以永远先认彩色边框（比如橙色边），别凭「屏幕左边」判断患者左右。",
-            )}</p>
+        `<div class="rmap-decode-grid">
+          <div class="rmap-decode-item">
+            <span class="rmap-swatch" style="background:linear-gradient(135deg,#2fd4d4 50%,#f07c19 50%)"></span>
+            <div><b>${t("Four Colored Borders (Cyan / Orange / Purple / Green)", "四周青 / 橙 / 紫 / 绿彩色边框")}</b>${t("Matches the exact four edges of the 3D green sheet above—your compass so you never lose track of left vs right after flipping.", "直接照搬上方 3D 绿色刀板的四条定位边——无论怎么翻转，认准彩色边框绝不迷路。")}</div>
           </div>
-          <div class="z2h-compare-card">
-            <strong>${t("Trap 2 · Curved patches stretch like world maps", "陷阱二 · 像世界地图一样有面积拉伸")}</strong>
-            <p>${t(
-              "Just like a flat Mercator map stretches Greenland, mapping a curved Bézier patch onto uniform (u, v) grid squares distorts physical lengths. Use the map to spot proximity; return to 3D physical coordinates for exact ruler measurements.",
-              "就像把地球仪铺平会拉大格陵兰一样，弯曲曲面映射到均匀方格后，图上相同的步长在三维里对应不同毫米长度。看邻近走势用展开图，量精确距离回三维坐标。",
-            )}</p>
+          <div class="rmap-decode-item">
+            <span class="rmap-swatch" style="background:#1c1b18"></span>
+            <div><b>${t("Black Outline + Solid Black Danger Blob", "黑色细外框 + 实心黑斑（切缘警报）")}</b>${t("The thin black loop is where the blade exits the liver (white outside = air). Any solid black patch means the cut came closer than your safety margin (e.g. ≤ 12 mm) to a tumor! Drag the margin slider on the right to watch it breathe.", "黑细框是刀面切过肝脏外壳留下的断面轮廓（外白 = 肝外空气）。<b>实心大黑斑</b>代表此处离病灶太近（小于你设定的安全切缘，如 12 mm）——拖动右侧「安全切缘阈值」滑块，黑斑会实时变大变小！")}</div>
+          </div>
+          <div class="rmap-decode-item">
+            <span class="rmap-swatch" style="background:#d6523e"></span>
+            <div><b>${t("Red Rings / Dots (Portal Vein)", "红橙色圆圈 / 斑点（门静脉）")}</b>${t("When a red portal branch pierces straight through the cutting sheet, its cross-section stamps a crisp red circle onto the blade.", "红色门静脉管子几乎垂直扎穿刀面时，断面印在刀面上的就是一个个红圈。")}</div>
+          </div>
+          <div class="rmap-decode-item">
+            <span class="rmap-swatch" style="background:#2494d6"></span>
+            <div><b>${t("Blue Curves / Arcs (Hepatic Vein)", "蓝色长曲线（肝静脉）")}</b>${t("When a blue hepatic vein runs nearly parallel right alongside the cut sheet, it drags a long blue streak across the blade.", "蓝色肝静脉几乎平行贴着刀面走过一段路时，在刀面上擦出的就是一条长蓝弧线。")}</div>
           </div>
         </div>` +
+        `<h3>${t("2. Hover the 2D map, watch the 3D yellow ball, then flip sides!", "二、滑鼠标联动 3D 黄球，再亲手「翻面」看懂镜像")}</h3>` +
+        `<p>${t(
+          "Move your mouse across the live 2D Resectogram on the right: the glowing <b>yellow sphere on the 3D green cutting sheet</b> glides to the exact millimeter spot inside the liver, while the box below reports exact distances to Tumor, Portal, and Hepatic veins. Now think like a surgeon after splitting a liver in two: holding up the <b>resected specimen</b> to inspect its cut face vs looking down at the <b>patient's remnant</b> cut face are exact mirror images of each other! Hit <b>Flip viewing side</b> on the right—the 3D camera swings 180° to the back of the sheet while the 2D map and its four colored borders flip in exact unison.",
+          "把鼠标在右侧 2D 展开图上四处移动（手机可点选）：上方 3D 绿色刀面里的<b>黄色定位球</b>会严丝合缝地跟着跑，下方实时报出该点到病灶、门静脉、肝静脉的毫米距离。现在代入术中视角：肝脏劈成两半后，端详<b>切下来那半块</b>的断面，和低头看<b>留在病人腹腔里那半块</b>的断面，左右恰好互为镜子！点一下右侧的<b>翻转观察侧</b>——3D 镜头会直接转到刀面背面，2D 展开图和四色边框同步翻转，一秒彻底悟透镜像！",
+        )}</p>` +
+        callout(
+          "try",
+          t(
+            "Drive the live 3D ↔ 2D Resectogram studio on the right",
+            "一键操控右侧 3D ↔ 2D 展开图实验室",
+          ),
+          `<div class="z2h-chip-row">${chip(
+            t(
+              "Slicer Stamp view (≤12 mm black zone)",
+              "Slicer 拓印风（12 mm 切缘黑斑）",
+            ),
+            { mode: "stamp", margin: 12 },
+          )}${chip(t("Tighten margin to 5 mm", "收紧切缘到 5 mm 看黑斑缩小"), {
+            mode: "stamp",
+            margin: 5,
+          })}${chip(t("Switch to Tumor Heatmap", "切到病灶连续距离热力图"), {
+            mode: "tumor",
+          })}${chip(
+            t(
+              "⇄ Flip viewing side (Mirror + 3D turn)",
+              "⇄ 翻转观察侧（镜像 + 3D 翻面）",
+            ),
+            {
+              toggleMirror: true,
+            },
+          )}${chip(t("Compare Flat Plane vs Curved", "对比平面切的刀面拓印"), {
+            shape: "plane",
+          })}</div>`,
+        ) +
+        callout(
+          "warning",
+          t("Watch out for Mercator stretch", "别在展开图上直接拿尺子量长度"),
+          `<p>${t(
+            "Just like flattening a round globe into a flat world map stretches Greenland, flattening a curved Bézier patch onto uniform <code>(K, J)</code> pixels stretches areas where the sheet bends steeply. Use the 2D Resectogram to spot proximity and trace contours; always rely on the 3D physical coordinates (and voxel volume tables) for exact millimeter lengths and mL volumes.",
+            "就像把地球仪铺平会拉大格陵兰一样，把弯曲贝塞尔曲面铺进规则方格后，弯曲陡峭处的面积比例会被拉伸。看血管贴没贴近、切缘安不安全用展开图；量精确长度和体积，永远以 3D 物理坐标与体素统计表为准。",
+          )}</p>`,
+        ) +
         predict({
           id: "e00-map-mirror",
           prompt: t(
-            "Drag the divider on the right from Original to Mirrored. A blue hepatic vein contour sat right next to the orange border in the Original view. Where is it after mirroring?",
-            "把右侧滑杆从「原方向」拖到「镜像」。原图里紧挨着橙色边框的那条蓝色肝静脉轮廓，镜像后跑哪去了？",
+            "Hit 'Flip viewing side' on the right so the view mirrors. Watch a red portal vein spot or black tumor zone that sat right next to the ORANGE border. Where does it go after mirroring?",
+            "点击右侧的「翻转观察侧」让画面镜像。盯紧原本挨着「橙色边框」的一处红点或黑斑——翻转之后它去哪了？",
           ),
           options: [
             {
               label: t(
-                "A. It moves to the opposite side of your screen—AND stays glued right next to the orange border, which moved with it",
-                "A. 它移到了屏幕另一侧，但依然紧贴着一起翻转过去的橙色边框",
+                "A. It flips to the opposite side of your screen—AND stays glued right next to the ORANGE border, which moved to top-left with it",
+                "A. 它移到了屏幕另一侧，但依然死死贴着一起翻到左上角的橙色边框",
               ),
               correct: true,
               feedback: t(
-                "Exactly! Anatomical adjacency is an invariant under mirroring—that is why colored edge landmarks protect surgeons from left-right disorientation.",
-                "完全正确！解剖邻接关系在镜像下严格不变——这正是给展开图四条边涂上不同定位色的真正用意。",
+                "Exactly! Look at both the 3D sheet and the 2D frame together: flipping viewing side reverses screen left/right, while physical adjacency to the colored borders never breaks. That is how surgical teams stay oriented on both halves of the liver.",
+                "完全通透了！同时看 3D 刀板和 2D 外框：翻面只对调屏幕左右，器官与彩色定位边的物理邻接关系永恒不变。这就是外科团队看清两半断面而不左右搞反的秘密。",
               ),
             },
             {
               label: t(
-                "B. It detaches from the orange border and jumps to the opposite colored edge",
-                "B. 它离开橙色边框，跳到了对面颜色的边框旁边",
+                "B. It detaches from the orange border and jumps over to the cyan border",
+                "B. 它离开橙色边框，跳到了对面的青色边框旁边",
               ),
               correct: false,
               feedback: t(
-                "Mirroring flips the entire cut face together like turning over a transparent sheet—the vessel stays anchored to the exact same anatomical border!",
-                "镜像就像把一张透明胶片翻面——边框和血管一起翻过去，它们俩的物理邻接关系纹丝不动。",
+                "Look at the 3D sheet swinging around 180° above—turning a transparent page over brings the orange border AND everything near it to the opposite side together!",
+                "看着上方 3D 刀面转过 180°：就像把一张透明胶片翻到背面，橙色边框和靠近它的血管是一起翻到另一边的！",
               ),
             },
           ],
