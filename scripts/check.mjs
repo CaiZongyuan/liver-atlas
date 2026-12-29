@@ -14,7 +14,9 @@ import {
 } from "../src/plan-spec.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { checkOncology } from "./check-oncology.mjs";
 const folder = "public/data/";
+checkOncology(folder + "oncology/");
 const cases = JSON.parse(readFileSync(folder + "cases.json"));
 assert.equal(Object.keys(cases).length, 10);
 const v2 = folder + "v2/";
@@ -91,7 +93,7 @@ assert.deepEqual(
   ["case01", "case02", "case03"].flatMap((id) => [id + ".bits", id + ".json"]),
 );
 for (const name of readdirSync(folder)) {
-  if (name === "v2" || name === "v3") continue;
+  if (["v2", "v3", "oncology"].includes(name)) continue;
   const src = readFileSync(folder + name);
   assert.match(name, /\.(webp|json|mask|mesh|bits)$/);
   if (name.endsWith(".webp")) {

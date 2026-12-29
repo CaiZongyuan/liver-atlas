@@ -147,6 +147,33 @@ export const curriculum = () => [
     ],
   ],
   [t("Research workshop", "从数据到实验"), researchChapters()],
+  [
+    t("Part II · Time and liver function", "Part II · 纵向随访与肝功能"),
+    [
+      [
+        "physiology",
+        t(
+          "When a tumour shrinks, what happens to liver function?",
+          "肿瘤缩小了，肝功能就好转了吗？",
+        ),
+        t(
+          "Follow two synthetic timelines and calculate ALBI from albumin and bilirubin.",
+          "沿两条合成时间线，观察病灶直径、白蛋白和胆红素，动手计算 ALBI。",
+        ),
+      ],
+      [
+        "data-atlas",
+        t(
+          "Data Atlas · Who enters the cohort?",
+          "数据图谱 · 哪些病例能进入研究？",
+        ),
+        t(
+          "Match clinical tables to imaging and investigate missing values and timing in two TCIA cohorts.",
+          "核对两套 TCIA 队列的临床表与影像，追查缺失值和时间错位。",
+        ),
+      ],
+    ],
+  ],
 ];
 export const course = () => curriculum().flatMap(([, items]) => items);
 

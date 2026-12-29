@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "dataset": "hcc-tace",
+  "evidence": "measured",
+  "sourceSha256": "e9d2683dc907819aa08e4027e085854f46464bec834a09e80fc83b19a89e092b",
+  "flow": {
+    "clinicalRows": 105,
+    "missingKeys": 0,
+    "duplicateRows": 0,
+    "imagingPatients": 105,
+    "matched": 105,
+    "imagingOnly": 0,
+    "clinicalOnly": 0
+  },
+  "ctSeries": 572,
+  "segSeries": 105,
+  "audited": 3,
+  "ageBands": [
+    6,
+    23,
+    24,
+    52
+  ],
+  "fields": {
+    "age": {
+      "observed": 105,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "CPS": {
+      "observed": 105,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "Tr_Size": {
+      "observed": 53,
+      "missing": 52,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "AFP": {
+      "observed": 105,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "chemotherapy": {
+      "observed": 88,
+      "missing": 17,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "Interval_FU": {
+      "observed": 96,
+      "missing": 8,
+      "sentinel": 0,
+      "invalid": 1
+    },
+    "1_mRECIST": {
+      "observed": 96,
+      "missing": 9,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "3_mRECIST": {
+      "observed": 95,
+      "missing": 10,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "TTP": {
+      "observed": 105,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "OS": {
+      "observed": 105,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    }
+  },
+  "intervals": {
+    "agree": 76,
+    "discordant": 20,
+    "ambiguous": 0
+  },
+  "pilot": {
+    "reviewed": 3,
+    "ctSlices": 1240,
+    "acquisitions": 18,
+    "baselineSEG": 3,
+    "uniqueMapping": 0,
+    "frames": 964,
+    "single": 32,
+    "multiple": 928,
+    "missing": 4,
+    "foreignFrameCases": 1,
+    "reversedCases": 1
+  }
+}

@@ -10,7 +10,9 @@
 
 **Liver Atlas** 是一门从腹部 CT 阅片到肝脏三维重建的交互课程。你可以跟着教程在 **3D Slicer** 中运行 **TotalSegmentator**，也可以直接用支持 WebGL 的浏览器操作预计算病例，逐层核对 AI 分割结果。
 
-<p align="center"><b>27 节交互课程</b>　 · 　<b>10 例公开 CT</b>　 · 　<b>3 例术前讨论演练</b>　 · 　<b>中英双语</b></p>
+<p align="center"><b>29 节交互课程</b>　 · 　<b>10 例公开 CT</b>　 · 　<b>3 例术前讨论演练</b>　 · 　<b>中英双语</b></p>
+
+**[进入 Part II · 纵向随访与肝功能 →](https://caizongyuan.github.io/liver-atlas/#/zh/course/part-ii)** 沿两条合成时间线计算白蛋白–胆红素评分，再分别核查两个 TCIA 队列的字段缺失和复查间隔差异。[本地实验记录](research/oncology/README.md)
 
 ## 在同一例 CT 上比较四套切除方案
 
@@ -79,6 +81,8 @@
 | **25**　[分辨两套静脉](https://caizongyuan.github.io/liver-atlas/#/zh/split) | ExtraTrees · PV / HV |
 | **26**　[用两次点击修正掩膜](https://caizongyuan.github.io/liver-atlas/#/zh/clicks) | nnInteractive v2.0 |
 | **27**　[197 例配对评价](https://caizongyuan.github.io/liver-atlas/#/zh/cohort) | FROC · 95% CI |
+| **28**　[肿瘤缩小了，肝功能就好转了吗？](https://caizongyuan.github.io/liver-atlas/#/zh/physiology) | CRLM、HCC 合成时间线与 ALBI 计算 |
+| **29**　[数据图谱](https://caizongyuan.github.io/liver-atlas/#/zh/data-atlas) | 患者配对、缺失值与预测截止点 |
 
 十个病例均支持病灶和血管复核。病例 01–03 另有独立标注掩膜、八段预测及五项术前讨论练习。页面顶栏可切换语言并保留当前章节。
 

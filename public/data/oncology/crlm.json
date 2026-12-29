@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "dataset": "crlm",
+  "evidence": "measured",
+  "sourceSha256": "ffd985950908891a81a489d1aa62d2a8010beb4d5482adb0f192593143a9ba20",
+  "flow": {
+    "clinicalRows": 197,
+    "missingKeys": 0,
+    "duplicateRows": 0,
+    "imagingPatients": 197,
+    "matched": 197,
+    "imagingOnly": 0,
+    "clinicalOnly": 0
+  },
+  "ctSeries": 197,
+  "segSeries": 197,
+  "audited": 197,
+  "ageBands": [
+    40,
+    47,
+    66,
+    44
+  ],
+  "fields": {
+    "age": {
+      "observed": 197,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "chemo_before_liver_resection": {
+      "observed": 197,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "clinrisk_score": {
+      "observed": 168,
+      "missing": 0,
+      "sentinel": 29,
+      "invalid": 0
+    },
+    "necrosis_percent": {
+      "observed": 195,
+      "missing": 0,
+      "sentinel": 2,
+      "invalid": 0
+    },
+    "total_response_percent": {
+      "observed": 194,
+      "missing": 0,
+      "sentinel": 3,
+      "invalid": 0
+    },
+    "progression_or_recurrence": {
+      "observed": 197,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "months_to_DFS_progression": {
+      "observed": 197,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    },
+    "overall_survival_months": {
+      "observed": 197,
+      "missing": 0,
+      "sentinel": 0,
+      "invalid": 0
+    }
+  }
+}

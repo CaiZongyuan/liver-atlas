@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "evidence": "synthetic",
+  "anchor": "diagnosis",
+  "cases": {
+    "CRLM": [
+      {
+        "stage": "diagnosis",
+        "day": 0,
+        "diameterMm": null,
+        "albuminGL": null,
+        "bilirubinUmolL": null,
+        "albi": null
+      },
+      {
+        "stage": "imaging",
+        "day": 7,
+        "diameterMm": 42,
+        "albuminGL": 41,
+        "bilirubinUmolL": 13,
+        "albi": {
+          "score": -2.749797387477488,
+          "grade": 1
+        }
+      },
+      {
+        "stage": "systemic",
+        "day": 15,
+        "diameterMm": null,
+        "albuminGL": null,
+        "bilirubinUmolL": null,
+        "albi": null
+      },
+      {
+        "stage": "review",
+        "day": 72,
+        "diameterMm": 29,
+        "albuminGL": 33,
+        "bilirubinUmolL": 28,
+        "albi": {
+          "score": -1.8498756993141354,
+          "grade": 2
+        }
+      },
+      {
+        "stage": "resection",
+        "day": 96,
+        "diameterMm": null,
+        "albuminGL": null,
+        "bilirubinUmolL": null,
+        "albi": null
+      },
+      {
+        "stage": "postop",
+        "day": 101,
+        "diameterMm": null,
+        "albuminGL": 30,
+        "bilirubinUmolL": 35,
+        "albi": {
+          "score": -1.5309150907288183,
+          "grade": 2
+        }
+      },
+      {
+        "stage": "followup",
+        "day": 186,
+        "diameterMm": null,
+        "albuminGL": 38,
+        "bilirubinUmolL": 16,
+        "albi": {
+          "score": -2.43528081144709,
+          "grade": 2
+        }
+      }
+    ],
+    "HCC": [
+      {
+        "stage": "diagnosis",
+        "day": 0,
+        "diameterMm": null,
+        "albuminGL": null,
+        "bilirubinUmolL": null,
+        "albi": null
+      },
+      {
+        "stage": "imaging",
+        "day": 5,
+        "diameterMm": 55,
+        "albuminGL": 36,
+        "bilirubinUmolL": 22,
+        "albi": {
+          "score": -2.174001030657344,
+          "grade": 2
+        }
+      },
+      {
+        "stage": "tace",
+        "day": 17,
+        "diameterMm": null,
+        "albuminGL": null,
+        "bilirubinUmolL": null,
+        "albi": null
+      },
+      {
+        "stage": "review",
+        "day": 59,
+        "diameterMm": 52,
+        "albuminGL": 32,
+        "bilirubinUmolL": 31,
+        "albi": {
+          "score": -1.7357012820693802,
+          "grade": 2
+        }
+      },
+      {
+        "stage": "followup",
+        "day": 116,
+        "diameterMm": 51,
+        "albuminGL": 34,
+        "bilirubinUmolL": null,
+        "albi": null
+      }
+    ]
+  }
+}

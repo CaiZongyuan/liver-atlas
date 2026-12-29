@@ -15,8 +15,12 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from atlas.dicom import check
-from atlas.infer import digest
+if __package__:
+    from .atlas.dicom import check
+    from .atlas.infer import digest
+else:
+    from atlas.dicom import check
+    from atlas.infer import digest
 
 ROOT = Path(__file__).resolve().parents[1] / 'data_local' / 'idc26'
 INDEX_SHA = '776043abf0734ae9e75f3309a78b37658cded0548a317257c02cc80ebd81bde8'
@@ -24,10 +28,14 @@ BUCKET = 'https://storage.googleapis.com/idc-open-data/'
 LOCAL = threading.local()
 
 
-def cohort():
+def idc_index():
     path = distribution('idc-index-data').locate_file('idc_index_data/idc_index.parquet')
     check(digest(path) == INDEX_SHA, 'IDC index hash mismatch')
-    rows = duckdb.read_parquet(str(path)).filter(
+    return duckdb.read_parquet(str(path))
+
+
+def cohort():
+    rows = idc_index().filter(
         "collection_id='colorectal_liver_metastases' and analysis_result_id is null "
         "and source_DOI='10.7937/qxk2-qg03' and license_short_name='CC BY 4.0'"
     ).order('PatientID, Modality').project(
@@ -70,8 +78,8 @@ def fetch_file(folder, series, item):
     check(ds.SeriesInstanceUID == series['series'] and ds.StudyInstanceUID == series['study'], 'UID mismatch')
 
 
-def fetch_series(case, modality, series, pool=None):
-    folder = ROOT / 'cases' / case / modality.lower()
+def fetch_series(case, modality, series, pool=None, *, root=ROOT / 'cases'):
+    folder = root / case / modality.lower()
     folder.mkdir(exist_ok=True, parents=True)
     root = ET.fromstring(get(BUCKET, params={'prefix': series['prefix']}))
     items = [item for item in root.findall('{*}Contents') if item.findtext('{*}Key').endswith('.dcm')]

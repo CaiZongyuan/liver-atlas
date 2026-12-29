@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Liver Atlas clinical event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sourceDataset",
+    "caseAlias",
+    "disease",
+    "cohortVersion",
+    "code",
+    "window",
+    "unit",
+    "rawValue",
+    "quality",
+    "numericValue",
+    "textCategory",
+    "timeAnchor",
+    "collectionTime",
+    "availableTime"
+  ],
+  "properties": {
+    "sourceDataset": {
+      "enum": [
+        "crlm",
+        "hcc-tace"
+      ]
+    },
+    "caseAlias": {
+      "type": "string",
+      "pattern": "^(case|hcc)[0-9]{4}$"
+    },
+    "disease": {
+      "enum": [
+        "CRLM",
+        "HCC"
+      ]
+    },
+    "cohortVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "window": {
+      "enum": [
+        "baseline",
+        "uncertain",
+        "pathology",
+        "treatment",
+        "followup",
+        "outcome"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rawValue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quality": {
+      "enum": [
+        "observed",
+        "sentinel",
+        "missing",
+        "invalid"
+      ]
+    },
+    "numericValue": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "textCategory": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeAnchor": {
+      "enum": [
+        "resection",
+        "baselineCT"
+      ]
+    },
+    "collectionTime": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Relative days from timeAnchor, when independently supported."
+    },
+    "availableTime": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Relative day released to the observer. Unknown times stay null."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sourceDataset": {
+            "const": "crlm"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "disease": {
+            "const": "CRLM"
+          },
+          "caseAlias": {
+            "pattern": "^case[0-9]{4}$"
+          },
+          "timeAnchor": {
+            "const": "resection"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "disease": {
+            "const": "HCC"
+          },
+          "caseAlias": {
+            "pattern": "^hcc[0-9]{4}$"
+          },
+          "timeAnchor": {
+            "const": "baselineCT"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "observed"
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "numericValue": {
+                "type": "number"
+              },
+              "textCategory": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "numericValue": {
+                "type": "null"
+              },
+              "textCategory": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "properties": {
+          "numericValue": {
+            "type": "null"
+          },
+          "textCategory": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
