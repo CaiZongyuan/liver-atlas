@@ -1,0 +1,269 @@
+.oncology article,
+.oncology aside {
+  min-width: 0;
+}
+html[lang="zh-CN"] .lesson.oncology article h1 {
+  max-width: 100%;
+  text-wrap: pretty;
+}
+.oncology #lab h3 {
+  font-size: 17px;
+  margin: 16px 0 9px;
+}
+.oncology .between {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.oncology .between h3 {
+  margin: 6px 0 !important;
+}
+.oncology button,
+.oncology select {
+  font-size: 14px;
+}
+.oncology #lab a {
+  color: var(--clay);
+  font-size: 14px;
+}
+.oncology small,
+.oncology .caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+#timeline,
+#cutoff,
+.clinical-source {
+  border-block: 1px solid var(--line);
+  margin: 22px 0;
+  padding: 16px 0;
+}
+#timeline .between {
+  margin-bottom: 13px;
+}
+#timeline button,
+#lab #cohorts button,
+.organ-picks button {
+  padding: 6px 10px;
+}
+#timeline button[aria-pressed="true"],
+#lab #cohorts button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+#visits {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#visits button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  flex: auto;
+  line-height: 1.3;
+  font-size: 13px;
+}
+#visits small {
+  font: 11px var(--mono);
+  color: inherit;
+}
+.visit-values {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.visit-values b {
+  color: var(--ink);
+}
+#visit-note p,
+.clinical-source p {
+  margin: 8px 0 0 !important;
+  font-size: 15px;
+}
+.clinical-source a {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.lab-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.lab-values > div {
+  min-width: 0;
+}
+#lab .lab-values label {
+  margin: 10px 0 5px;
+  font-size: 14px;
+}
+.unit-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+.unit-input input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 8px 0 8px 10px;
+  font-size: 18px;
+  cursor: text;
+}
+.unit-input select {
+  font-size: 13px;
+  padding: 6px 4px;
+  border: none;
+  color: var(--muted);
+}
+.albi-result,
+#field-info {
+  padding: 12px 15px;
+  background: #e9f2ed;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+#albi-score strong {
+  font-size: 26px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+#albi-score .between {
+  margin: 0 0 2px;
+}
+#physiology-model .scene {
+  height: clamp(200px, 26vh, 315px);
+}
+.organ-picks {
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 9px 0;
+}
+#lab .organ-picks button {
+  padding: 5px 9px;
+  font-size: 13px;
+}
+#marker-note {
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+  font-size: 14px;
+}
+#marker-note p,
+#field-info p {
+  margin: 4px 0 7px;
+}
+#marker {
+  max-width: 64%;
+}
+#flow .measure {
+  margin: 12px 0 3px;
+}
+#field-rows {
+  margin: 0 0 12px;
+  display: grid;
+  gap: 2px;
+}
+#field-rows button {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.3fr) minmax(20px, 1fr) auto;
+  gap: 12px;
+  text-align: left;
+  border: 0;
+  padding: 6px 8px;
+  line-height: 1.35;
+  font-size: 13px;
+}
+#field-rows button span:last-child {
+  font: 12px var(--mono);
+  min-width: 78px;
+  text-align: right;
+}
+#field-rows i {
+  display: block;
+  border-radius: 4px;
+  height: 9px;
+  background: #ebd3bd;
+}
+#field-rows i i {
+  background: #207d73;
+}
+#ages {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  min-height: 100px;
+  margin-bottom: 6px;
+}
+#ages div {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+}
+#ages i {
+  display: block;
+  border-radius: 5px 5px 0 0;
+  background: #477684;
+  margin: 4px 0;
+}
+#ages span {
+  color: var(--muted);
+}
+#cutoff label {
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+#cutoff output {
+  width: 54px;
+  font: 13px var(--mono);
+}
+#known {
+  margin: 15px 0 0;
+}
+#known div {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  gap: 6px;
+  font-size: 13px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+#known strong {
+  color: var(--clay);
+}
+#known .visible {
+  color: #157468;
+}
+@media (max-width: 540px) {
+  #lab #timeline {
+    margin: 5px 0 15px;
+    padding: 8px 0;
+  }
+  .lab-values {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #field-rows button {
+    gap: 7px;
+    padding: 6px 4px;
+  }
+  #field-rows button span:last-child {
+    min-width: 68px;
+    font-size: 11px;
+  }
+  #known div {
+    font-size: 12px;
+  }
+  .oncology #lab h3 {
+    font-size: 16px;
+  }
+}

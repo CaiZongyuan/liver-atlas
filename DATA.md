@@ -46,6 +46,12 @@ The lab displays reference graphs alongside independent QC of the cropped automa
 
 The live K × J map indexes X-direction cut faces on the edited mask. Grey marks multiple crossings. The original fixed distance maps remain in their own lessons. A frozen comparison can include retrospective Dice. The native replay command checks the original masks, spacing and orientation, and writes full-size masks and LPS coordinates locally under `runs/`. No native cache is required to use the public lab.
 
+## Part II · Clinical data
+
+The physiology lesson uses two hand-authored synthetic timelines and the [original ALBI definition](https://doi.org/10.1200/JCO.2014.57.9151). The Case 01 mesh illustrates anatomy independently of both timelines.
+
+Data Atlas reports aggregate counts from the [October 2022 CRLM table](https://doi.org/10.7937/QXK2-QG03) and [Moawad et al., HCC-TACE-Seg, clinical table V2](https://doi.org/10.7937/TCIA.5FNA-0924), both TCIA, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each workbook is matched separately to the original collection in IDC v26. The audit counts unavailable fields, flags nonpositive follow-up gaps and compares elapsed days. Three HCC scan pairs underwent acquisition and SEG reference checks. All three require phase review. Source workbooks, patient keys, individual events, dates and native images remain local. The public data folder contains only aggregate counts and synthetic observations. [Protocol and results](research/oncology/README.md) · [HCC data paper](https://doi.org/10.1038/s41597-023-01928-3)
+
 ## Model and software credits
 
 - Wasserthal et al., [TotalSegmentator](https://doi.org/10.1148/ryai.230024), [task descriptions and licenses](https://github.com/wasserth/TotalSegmentator).

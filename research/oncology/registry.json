@@ -1,0 +1,73 @@
+{
+  "checked": "2026-12-29",
+  "imagingIndex": "IDC v26.0.0",
+  "datasets": {
+    "crlm": {
+      "collection": "colorectal_liver_metastases",
+      "doi": "10.7937/qxk2-qg03",
+      "patients": 197,
+      "url": "https://www.cancerimagingarchive.net/wp-content/uploads/Colorectal-Liver-Metastases-Clinical-data-October-2022.xlsx",
+      "sha256": "ffd985950908891a81a489d1aa62d2a8010beb4d5482adb0f192593143a9ba20",
+      "version": "October 2022",
+      "sheet": "TCIA_n=197",
+      "dictionary": "Data Dictionary",
+      "key": "Patient-ID",
+      "license": "CC BY 4.0",
+      "status": "schema_validated",
+      "timeAnchor": "resection",
+      "release": "Aggregate teaching counts only",
+      "limitations": "Surgical cohort, retrospective remnant, selected survival follow-up."
+    },
+    "hcc-tace": {
+      "collection": "hcc_tace_seg",
+      "doi": "10.7937/tcia.5fna-0924",
+      "patients": 105,
+      "url": "https://www.cancerimagingarchive.net/wp-content/uploads/HCC-TACE-Seg_clinical_data-V2.xlsx",
+      "sha256": "e9d2683dc907819aa08e4027e085854f46464bec834a09e80fc83b19a89e092b",
+      "version": "V2",
+      "sheet": "data table",
+      "dictionary": "glossary",
+      "key": "TCIA_ID",
+      "license": "CC BY 4.0",
+      "status": "schema_validated",
+      "timeAnchor": "baselineCT",
+      "release": "Aggregate teaching counts only",
+      "limitations": "Baseline SEG only. Follow-up CT phases and reference links require review."
+    }
+  },
+  "access": [
+    {
+      "name": "Dataverse liver metastasis follow-up",
+      "url": "https://doi.org/10.7910/DVN/TUW8FZ",
+      "version": "2.0",
+      "status": "metadata_verified",
+      "license": "CC0 per DataCite",
+      "limits": "Metadata accessible. Dataset API returned HTTP 403. Files and relationship to the Zenodo cohort pending."
+    },
+    {
+      "name": "Longitudinal abdominal CT",
+      "url": "https://doi.org/10.5281/zenodo.23349229",
+      "status": "restricted",
+      "license": "CC BY 4.0 in metadata",
+      "limits": "Zenodo API lists restricted access. Possible overlap with Dataverse, do not pool."
+    },
+    {
+      "name": "GENIE BPC CRC",
+      "url": "https://aacrprojectgenie.org/data/",
+      "status": "discovered",
+      "limits": "Portal transition announced for 2026-12-31. No patient records acquired. Liver metastasis subset unverified."
+    },
+    {
+      "name": "MIMIC-IV 3.1",
+      "url": "https://physionet.org/content/mimiciv/3.1/",
+      "status": "restricted",
+      "limits": "Individual PhysioNet credentials and signed DUA required. No restricted files acquired."
+    },
+    {
+      "name": "INSPIRE 1.4.2",
+      "url": "https://physionet.org/content/inspire/1.4.2/",
+      "status": "restricted",
+      "limits": "Individual PhysioNet credentials and signed DUA required. No restricted files acquired."
+    }
+  ]
+}

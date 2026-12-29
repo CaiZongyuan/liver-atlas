@@ -62,7 +62,8 @@
 }
 .paths {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 2px 16px;
   margin: 24px 0 15px;
   border-bottom: 1px solid var(--line);
 }

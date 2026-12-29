@@ -46,6 +46,7 @@ export function overview() {
     .join("")}</div></section>`;
 }
 function groups(path) {
+  if (path === "course/part-ii") return curriculum().slice(-1);
   if (path === "course/cases") {
     const descriptions = {
       challenge: t(
@@ -87,8 +88,9 @@ function groups(path) {
 }
 export function catalog(selected) {
   const options = paths();
-  const [path, , , , intro] =
+  const [base, , , , intro] =
     options.find(([url]) => url === "course/" + selected) || options[0];
+  const path = selected === "part-ii" ? "course/part-ii" : base;
   const sections = groups(path);
   const order = path === "course/cases" ? stations() : course();
   const cases = path === "course/cases";
@@ -108,6 +110,8 @@ export function catalog(selected) {
     split: "veins",
     clicks: "lesions",
     cohort: "compare",
+    physiology: "reconstruct",
+    "data-atlas": "compare",
     graph: "veins",
     branches: "reconstruct",
     regions: "segments",
@@ -128,7 +132,7 @@ export function catalog(selected) {
   }
   return `<section class="catalog"><div class="curriculum"><div class="cover">
  <h1>${cases ? t("Case practice", "病例演练") : t("Course directory", "课程目录")}</h1>
- <p>${cases ? intro : t("Follow the course in order or jump to a topic.", "从第一课开始，或按主题选择练习。")}</p>
+ <p>${cases ? intro : selected === "part-ii" ? t("Explore liver function, clinical timelines and cohort selection.", "从肝功能、临床时间线与队列选择开始。") : t("Follow the course in order or jump to a topic.", "从第一课开始，或按主题选择练习。")}</p>
  ${
    cases
      ? ""
@@ -138,7 +142,9 @@ export function catalog(selected) {
            ([url, label]) =>
              `<a href="${link(url)}" ${url === path ? 'aria-current="page"' : ""}>${label}</a>`,
          )
-         .join("")}</div>`
+         .join(
+           "",
+         )}<a href="${link("course/part-ii")}" ${path === "course/part-ii" ? 'aria-current="page"' : ""}>Part II</a></div>`
  }
  <div class="topics">${sections.map(([heading, items], i) => `<button data-group="${i}">${heading}<span>${items.length}</span></button>`).join("")}</div>
  <a class="solid" href="${link(sections[0][1][0][0])}">${t("Start here", "从这里开始")}${icon("arrow-right")}</a></div>
