@@ -22,6 +22,8 @@ import { stats } from "./lab.js";
 import { createViewer } from "./viewer.js";
 import { worldPoint } from "./spatial-view.js";
 import { pointOnSlice, saveRecord } from "./arena.js";
+import { planFiles } from "./plan-files.js";
+import { surfaceGeometry } from "./plan-spec.js";
 
 const names = () => [
   t("S5–8", "S5–8"),
@@ -357,6 +359,13 @@ export async function mountPlanning(slug, id, viewer, signal) {
       "扣病灶比例的分子、分母都已扣除肝内病灶并集。",
     ) +
     "</p>";
+  planFiles($("#summary"), id, signal, () => ({
+    geometry: surfaceGeometry(plans[plan].surface),
+    researchConstraints:
+      plans[plan].surface.type === "segments"
+        ? {}
+        : { requestedMarginMm: margin },
+  }));
   if (summary) {
     const brief = $("#summary");
     brief.insertAdjacentHTML(

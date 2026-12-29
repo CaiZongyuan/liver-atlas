@@ -36,6 +36,15 @@ export async function fetchData(name) {
   if (!res.ok) throw Error(`Asset ${res.status}`);
   return res;
 }
+export function saveRecord(filename, data) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.download = filename + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 export async function inflate(name) {
   const res = await fetchData(name);
   return new Response(

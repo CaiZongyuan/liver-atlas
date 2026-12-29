@@ -15,6 +15,8 @@ import {
 import { volumes } from "./review-data.js";
 import { transport, playback } from "./conference.js";
 import { stats } from "./lab.js";
+import { planFiles } from "./plan-files.js";
+import { segmentGeometry } from "./plan-spec.js";
 const comparisons = new Map();
 export async function dual(id, viewer, signal) {
   const c = cases[id];
@@ -143,7 +145,7 @@ export async function dual(id, viewer, signal) {
   panels.forEach((panel, i) => {
     function change(ids) {
       player.stop();
-      plans[i] = [...ids].sort((a, b) => a - b);
+      plans[i] = segmentGeometry(ids).ids;
       update(i);
       compare();
       player.seek(0);
@@ -165,6 +167,13 @@ export async function dual(id, viewer, signal) {
       practiceSelections.set(id, [...plans[i]]);
       location.hash = link("review/" + id);
     };
+    planFiles(
+      panel,
+      id,
+      signal,
+      () => ({ geometry: segmentGeometry(plans[i]) }),
+      change,
+    );
     update(i);
   });
   $("#faces").onchange = $("#original").onchange = () => paint(progress);

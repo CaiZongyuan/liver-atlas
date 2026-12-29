@@ -6,6 +6,7 @@ export function stations() {
     ["challenge", t("Case challenge", "病例挑战")],
     ["risk", t("Vessel map", "血管风险地图")],
     ["dual", t("Plan A vs B", "双方案推演")],
+    ["precision-plan", t("Patient-specific planning", "个体化切除规划")],
     ["review", t("Review & readiness", "复核与完整性")],
   ];
 }
