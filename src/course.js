@@ -172,6 +172,25 @@ export const curriculum = () => [
           "核对两套 TCIA 队列的临床表与影像，追查缺失值和时间错位。",
         ),
       ],
+      [
+        "tracking",
+        t("Is this the same lesion?", "复查时，还是同一个病灶吗？"),
+        t(
+          "Align two scans, inspect candidate pairs and measure each lesion on its own grid.",
+          "对齐两次扫描，检查候选配对，回到各自原始网格量测病灶。",
+        ),
+      ],
+      [
+        "survival",
+        t(
+          "What does a survival curve tell us?",
+          "一条生存曲线能告诉我们什么？",
+        ),
+        t(
+          "Explore censoring, compare held-out predictions and check calibration across three separate cohorts.",
+          "移动随访时点，观察删失，在三个独立分析的队列中比较折外预测与校准。",
+        ),
+      ],
     ],
   ],
 ];

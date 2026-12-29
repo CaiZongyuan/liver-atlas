@@ -112,6 +112,8 @@ export function catalog(selected) {
     cohort: "compare",
     physiology: "reconstruct",
     "data-atlas": "compare",
+    tracking: "lesions",
+    survival: "compare",
     graph: "veins",
     branches: "reconstruct",
     regions: "segments",

@@ -20,7 +20,7 @@ def native_records(folder):
     return entries
 
 
-def measure(alias, patient, folder, record):
+def verify_native_pair(alias, patient, record):
     check(record and record['case'] == alias and record['model']['task'] == 'liver_vessels', 'missing native case')
     segs = list((LOCAL.parent / 'idc26' / 'cases' / alias / 'seg').glob('*.dcm'))
     check(len(segs) == 1 and digest(segs[0]) == record['segSha256'], 'unverified native SEG')
@@ -28,6 +28,10 @@ def measure(alias, patient, folder, record):
     series = next(s for s in patient['series'] if s['modality'] == 'SEG')
     check(ds.PatientID == patient['key'] and ds.SeriesInstanceUID == series['series']
           and ds.StudyInstanceUID == series['study'], 'foreign native SEG')
+
+
+def measure(alias, patient, folder, record):
+    verify_native_pair(alias, patient, record)
     path = folder / alias / 'reference.npz'
     check(digest(path) == record['outputs']['reference.npz'], 'reference mask hash mismatch')
     spacing = np.asarray(record['spacingKjiMm'])

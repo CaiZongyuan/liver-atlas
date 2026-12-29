@@ -101,14 +101,24 @@ export async function mountOncology(slug, signal, viewer) {
   notes.closest(".lesson").classList.add("oncology");
   const read = (name) =>
     fetchData("oncology/" + name + ".json").then((r) => r.json());
-  const [module, ...data] = await Promise.all(
-    first
-      ? [import("./physiology.js"), read("physiology")]
-      : [import("./data-atlas.js"), read("crlm"), read("hcc-tace")],
-  );
+  const loaders = {
+    physiology: () => [import("./physiology.js"), read("physiology")],
+    "data-atlas": () => [
+      import("./data-atlas.js"),
+      read("crlm"),
+      read("hcc-tace"),
+    ],
+    tracking: () => [import("./tracking.js"), read("tracking")],
+    survival: () => [import("./survival.js"), read("survival")],
+  };
+  const [module, ...data] = await Promise.all(loaders[slug]());
   if (signal.aborted) return;
   notes.innerHTML =
-    (first ? physiologyGuide() : cohortGuide()) +
+    (module.guide
+      ? module.guide(data[0])
+      : first
+        ? physiologyGuide()
+        : cohortGuide()) +
     `<p><a href="${repo}/blob/main/research/oncology/README.md">${t("Run the local experiment", "在本地复现实验")} ↗</a></p>`;
   mountPedagogy(notes, signal);
   await module.mount(data, viewer, signal);

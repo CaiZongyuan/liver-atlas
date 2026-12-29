@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { albi } from "../src/oncology/albi.js";
+import { teachingPair } from "../src/oncology/pair.js";
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 function keys(data, names) {
@@ -17,6 +18,8 @@ export function checkOncology(folder) {
     "crlm.json",
     "hcc-tace.json",
     "physiology.json",
+    "survival.json",
+    "tracking.json",
   ]);
   const timeline = read(folder + "physiology.json");
   keys(timeline, ["version", "anchor", "evidence", "cases"]);
@@ -176,7 +179,141 @@ export function checkOncology(folder) {
       });
     }
   }
+  checkTracking(read(folder + "tracking.json"));
+  checkSurvival(read(folder + "survival.json"));
   console.log(
     "Verified synthetic ALBI timelines and the two aggregate-only clinical audits.",
   );
+}
+
+function probability(v) {
+  assert.ok(Number.isFinite(v) && v >= 0 && v <= 1);
+}
+function checkTracking(data) {
+  keys(data, [
+    "version",
+    "evidence",
+    "cases",
+    "methods",
+    "ambiguousCases",
+    "phaseConfirmed",
+    "independentTracks",
+    "precision",
+    "recall",
+    "treMm",
+    "mRECIST",
+  ]);
+  assert.equal(data.version, 1);
+  assert.equal(data.evidence, "auto");
+  assert.equal(data.cases, 3);
+  assert.equal(data.ambiguousCases, 1);
+  assert.equal(data.phaseConfirmed, 0);
+  assert.equal(data.independentTracks, 0);
+  for (const key of ["precision", "recall", "treMm", "mRECIST"])
+    assert.equal(data[key], null);
+  keys(data.methods, ["identity", "rigid", "affine", "deformable"]);
+  for (const m of Object.values(data.methods)) {
+    const { medianDice, minDice, medianSeconds, ...totals } = m;
+    probability(medianDice);
+    probability(minDice);
+    assert.ok(
+      minDice <= medianDice &&
+        Number.isFinite(medianSeconds) &&
+        medianSeconds > 0,
+    );
+    counts(totals, [
+      "folds",
+      "noMatchCases",
+      "notSampled",
+      "candidates",
+      "unmatchedLeft",
+      "unmatchedRight",
+    ]);
+    assert.equal(m.candidates + m.unmatchedLeft, 23);
+    assert.equal(m.candidates + m.unmatchedRight, 22);
+  }
+  const before = teachingPair(false, false),
+    after = teachingPair(true, false),
+    detector = teachingPair(true, true);
+  const first = before.volumes[1].objects.get(1),
+    aligned = after.volumes[1].objects.get(1);
+  assert.equal(first.volumeMl, aligned.volumeMl);
+  assert.equal(first.diameterMm, aligned.diameterMm);
+  assert.deepEqual(
+    [first.x - aligned.x, first.y - aligned.y, first.z - aligned.z],
+    [14, -5, 4],
+  );
+  assert.equal(after.volumes[0].objects.size, 3);
+  assert.equal(detector.volumes[0].objects.size, 2);
+}
+function checkSurvival(data) {
+  const study = read("research/oncology/protocol.json").survival;
+  const samples = {
+    crlm: [197, 138],
+    "hcc-tace": [105, 45],
+    radiomics: [251, 164],
+  };
+  keys(data, ["version", "evidence", "groups"]);
+  assert.equal(data.version, 1);
+  assert.equal(data.evidence, "retrospective");
+  keys(data.groups, Object.keys(samples));
+  const audits = {
+    crlm: { recurrence: 131, deathWithoutRecurrence: 7, emptyPredictions: 3 },
+    "hcc-tace": {
+      completeReadings: 93,
+      unanimousReadings: 43,
+      missingBaselineSize: 9,
+    },
+    radiomics: { releasedRows: 251, paperSample: 241 },
+  };
+  for (const [name, row] of Object.entries(data.groups)) {
+    keys(row, ["n", "events", "censored", "models", "curve", "audit"]);
+    assert.deepEqual([row.n, row.events], samples[name]);
+    assert.equal(row.censored, row.n - row.events);
+    assert.deepEqual(row.audit, audits[name]);
+    assert.equal(row.curve.length, 25);
+    let prev = 1;
+    row.curve.forEach((p, i) => {
+      keys(p, ["survival", "at", "atRisk", "events", "censored"]);
+      probability(p.survival);
+      assert(p.survival <= prev);
+      prev = p.survival;
+      assert(Math.abs(p.at - (i * study.horizons[name][2]) / 24) < 1e-8);
+      for (const k of ["atRisk", "events", "censored"])
+        assert(Number.isInteger(p[k]) && p[k] >= 0 && p[k] <= row.n);
+    });
+    keys(row.models, ["clinical", "imaging", "combined"]);
+    for (const model of Object.values(row.models)) {
+      keys(model, ["concordance", "clippedConcordance", "horizons"]);
+      probability(model.clippedConcordance);
+      assert.deepEqual(
+        model.horizons.map((p) => p.at),
+        study.horizons[name],
+      );
+      for (const p of model.horizons) {
+        keys(p, ["at", "auc", "brier", "brierCI", "calibration"]);
+        probability(p.brier);
+        for (const stat of [model.concordance, p.auc]) {
+          keys(stat, ["value", "ci95"]);
+          probability(stat.value);
+        }
+        for (const range of [p.brierCI, p.auc.ci95, model.concordance.ci95]) {
+          assert.equal(range.length, 2);
+          range.forEach(probability);
+          assert(range[0] <= range[1]);
+        }
+        assert.equal(p.calibration.length, 3);
+        assert.equal(
+          p.calibration.reduce((n, g) => n + g.n, 0),
+          row.n,
+        );
+        for (const cell of p.calibration) {
+          keys(cell, ["n", "predicted", "observed"]);
+          probability(cell.predicted);
+          probability(cell.observed);
+          assert(Number.isSafeInteger(cell.n) && cell.n > 0);
+        }
+      }
+    }
+  }
 }

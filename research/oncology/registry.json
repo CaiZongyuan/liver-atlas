@@ -35,6 +35,24 @@
       "limitations": "Baseline SEG only. Follow-up CT phases and reference links require review."
     }
   },
+  "additional": {
+    "aimi": {
+      "doi": "10.5281/zenodo.8345959",
+      "analysisResult": "bamf_aimi_annotations",
+      "description": "AIMI liver-tumor AI segmentation",
+      "license": "CC BY 4.0",
+      "status": "experiment_ready",
+      "limits": "AI labels at two visits. Phase and lesion identities pending. Release aggregate QC only."
+    },
+    "radiomics": {
+      "doi": "10.1371/journal.pone.0307815.s008",
+      "url": "https://ndownloader.figshare.com/files/49134332",
+      "sha256": "540c45780c5d872ace74df4f4d8a5176179c65a4fa486bea5310d17fb90902be",
+      "license": "CC BY 4.0",
+      "status": "schema_validated",
+      "limits": "251 distinct paired IDs in archive vs 241 in paper. Independent analysis only. Duration units unverified."
+    }
+  },
   "access": [
     {
       "name": "Dataverse liver metastasis follow-up",

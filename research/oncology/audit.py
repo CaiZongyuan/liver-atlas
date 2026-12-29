@@ -192,11 +192,15 @@ def evaluate(folder, export=False):
     for name in ('config.json', 'metrics.json', 'failures.json'):
         check(name in manifest['files'], 'missing run file')
     for name, sha in manifest['files'].items():
-        check(Path(name).name == name and digest(folder / name) == sha, 'stale or incomplete run')
+        path = (folder / name).resolve()
+        check(path.is_relative_to(folder.resolve()) and path.is_file() and digest(path) == sha, 'stale or incomplete run')
     config = json.loads((folder / 'config.json').read_text(encoding='utf8'))
     metrics = json.loads((folder / 'metrics.json').read_text())
     check(not json.loads((folder / 'failures.json').read_text()), 'inspect failures.json before exporting')
-    if config['lesson'] == 28:
+    if config['lesson'] in (30, 31):
+        from .study import study_export
+        name, data = study_export(folder, config, metrics, manifest)
+    elif config['lesson'] == 28:
         check(metrics == timelines(), 'changed synthetic scenarios')
         name, data = 'physiology', timelines()
     else:

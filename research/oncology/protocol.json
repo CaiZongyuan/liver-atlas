@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "tracking": {
+    "sample": "First three IDC v26 aliases with BAMF AI objects at both distinct CT dates",
+    "acquisition": "Lowest common uniquely covered acquisition number; contrast phase unknown",
+    "spacingMm": 2.5,
+    "marginMm": 35,
+    "seed": 30,
+    "matchGateMm": 25,
+    "overlapGate": 0.05,
+    "methods": [
+      "identity",
+      "rigid",
+      "affine",
+      "deformable"
+    ]
+  },
+  "survival": {
+    "folds": 5,
+    "seed": 31,
+    "bootstrap": 1000,
+    "ridge": 1,
+    "horizons": {
+      "crlm": [
+        12,
+        24,
+        36
+      ],
+      "hcc-tace": [
+        26,
+        52,
+        104
+      ],
+      "radiomics": [
+        365,
+        540,
+        730
+      ]
+    },
+    "models": {
+      "crlm": {
+        "clinical": [
+          "age",
+          "sex",
+          "chemo_before_liver_resection"
+        ],
+        "imaging": [
+          "autoLogVolume",
+          "autoLogComponents"
+        ]
+      },
+      "hcc-tace": {
+        "clinical": [
+          "age",
+          "Sex",
+          "ChildPughBC",
+          "logAFP"
+        ],
+        "imaging": [
+          "1_RECIST_BL"
+        ]
+      },
+      "radiomics": {
+        "clinical": [
+          "CRS"
+        ],
+        "imaging": [
+          "logLargestVolume",
+          "logMaxDiameter"
+        ]
+      }
+    },
+    "endpoints": {
+      "crlm": "Months from resection to recorded progression/recurrence or death (DFS composite proxy)",
+      "hcc-tace": "Recorded TTP in weeks; progression indicator; death before progression censored per workbook",
+      "radiomics": "Reported TTR from complete resection, duration interpreted as days"
+    },
+    "missing": "Training-fold median only",
+    "sensitivity": "Within-fold winsorization at training 1st and 99th percentiles",
+    "evaluation": "Held-out patient risk, training-fold censoring KM, stratified out-of-fold patient bootstrap without refitting"
+  }
+}
