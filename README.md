@@ -10,7 +10,7 @@
 
 **Liver Atlas** is a hands-on course in reading abdominal CT, building 3D models and checking AI segmentations. Follow along in **3D Slicer** with **TotalSegmentator**, or open the interactive examples in a WebGL browser. The browser uses precomputed results, so you can start without installing the imaging software.
 
-<p align="center"><b>29 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
+<p align="center"><b>31 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
 
 **[Start Part II · Time and liver function →](https://caizongyuan.github.io/liver-atlas/#/en/course/part-ii)** Follow two synthetic timelines, calculate the albumin–bilirubin score, then explore field coverage and timing discrepancies in two independently audited TCIA cohorts. [Local experiments](research/oncology/README.md)
 
@@ -83,6 +83,8 @@ Teal shows the retained liver and coral shows the selected segments moving away.
 | **27**　[197 paired scans](https://caizongyuan.github.io/liver-atlas/#/en/cohort) | FROC · 95% CI |
 | **28**　[Liver function over time](https://caizongyuan.github.io/liver-atlas/#/en/physiology) | Synthetic CRLM and HCC timelines · ALBI |
 | **29**　[Data Atlas](https://caizongyuan.github.io/liver-atlas/#/en/data-atlas) | Patient linkage, missing values and prediction cutoffs |
+| **30**　[Longitudinal lesion tracking](https://caizongyuan.github.io/liver-atlas/#/en/tracking) | Align paired volumes, inspect candidate IDs and review an HCC registration pilot. |
+| **31**　[Response and survival](https://caizongyuan.github.io/liver-atlas/#/en/survival) | Explore censoring, Kaplan–Meier curves and held-out Cox calibration. |
 
 All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and five case conference exercises. Use the language switcher to keep your place when changing languages.
 

@@ -134,16 +134,25 @@ function lesson(slug, idx, id) {
     "veins",
   ].includes(slug);
   const next = lessons[idx + 1];
-  const lab = ["physiology", "data-atlas"].includes(slug)
+  const oncology = {
+    physiology: [
+      t("Liver function lab", "肝功能实验"),
+      t("Synthetic labs", "合成化验值"),
+    ],
+    "data-atlas": [t("Cohort audit", "队列核验"), "TCIA · IDC v26"],
+    tracking: [
+      t("Longitudinal lesion lab", "纵向病灶追踪"),
+      t("Paired scans", "双时点"),
+    ],
+    survival: [
+      t("Response and survival", "疗效与生存"),
+      t("Retrospective", "回顾性分析"),
+    ],
+  }[slug];
+  const lab = oncology
     ? {
-        label:
-          slug === "physiology"
-            ? t("Liver function lab", "肝功能实验")
-            : t("Cohort audit", "队列核验"),
-        source:
-          slug === "physiology"
-            ? t("Synthetic labs", "合成化验值")
-            : "TCIA · IDC v26",
+        label: oncology[0],
+        source: oncology[1],
         body: '<div id="oncology-notes"></div>',
         lab: t("Loading…", "载入中…"),
       }

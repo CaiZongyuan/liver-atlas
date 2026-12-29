@@ -267,3 +267,155 @@ html[lang="zh-CN"] .lesson.oncology article h1 {
     font-size: 16px;
   }
 }
+
+.paired-ct {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.paired-ct section {
+  border: 2px solid transparent;
+  padding: 4px;
+  border-radius: 11px;
+  min-width: 0;
+  font-size: 14px;
+}
+.paired-ct .active {
+  border-color: #259486;
+}
+.paired-ct canvas,
+.km canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.paired-ct canvas {
+  border-radius: 6px;
+  margin-top: 6px;
+  cursor: crosshair;
+}
+.paired-ct .pair-cloud {
+  background: #efeee7;
+  cursor: default;
+}
+#lab .pair-slice {
+  background: #141612;
+}
+#lab #pair-method,
+#lab #study-tabs,
+#lab #pair-objects,
+#lab #horizons {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#pair-method button,
+#study-tabs button,
+#pair-case button,
+#pair-objects button,
+#horizons button,
+#scores button {
+  padding: 6px 9px;
+  font-size: 13px;
+}
+#lab #study-tabs button[aria-pressed="true"],
+#lab #pair-method button[aria-pressed="true"] {
+  background: #292925;
+  color: white;
+  border-color: var(--ink);
+}
+#lab #simulate[hidden] {
+  display: none;
+}
+#pair-objects button i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+#pair-readout {
+  margin-top: 14px;
+  font-size: 14px;
+}
+#pair-source {
+  margin-top: 10px;
+}
+.oncology [aria-busy="true"] .paired-ct {
+  opacity: 0.4;
+}
+#lab #at-risk .measure {
+  margin: 5px 0 10px;
+}
+#lab #at-risk b {
+  font-size: 20px;
+}
+#km-example label {
+  margin: 12px 0;
+}
+#km-example div {
+  font: 15px var(--mono);
+  color: #236f64;
+}
+.risk-bars > div {
+  display: grid;
+  grid-template-columns: 76px minmax(50px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  margin: 9px 0;
+}
+.risk-bars i {
+  display: block;
+  height: 7px;
+  margin: 3px 0;
+  background: #217d70;
+  border-radius: 0 4px 4px 0;
+}
+.risk-bars i + i {
+  background: #507cab;
+}
+.risk-bars span {
+  font: 12px var(--mono);
+}
+.oncology .km {
+  padding: 12px 10px 3px;
+  background: #f5f2ea;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.oncology .km label,
+.oncology #lab > label {
+  font-size: 13px;
+  min-width: 0;
+}
+.oncology #lab input[type="range"] {
+  min-width: 40px;
+  width: 80px;
+}
+.oncology .km output {
+  max-width: 44%;
+}
+.oncology #scores td,
+.oncology #scores th {
+  padding: 6px;
+  font-size: 13px;
+}
+@media (max-width: 540px) {
+  .paired-ct {
+    gap: 4px;
+  }
+  #lab #at-risk b {
+    font-size: 16px;
+  }
+  #lab .km .measure span {
+    font-size: 11px;
+  }
+  .risk-bars > div {
+    gap: 6px;
+    grid-template-columns: 62px minmax(35px, 1fr) auto;
+  }
+  #lab #scores td,
+  #lab #scores th,
+  #lab #scores button {
+    padding: 4px;
+    font-size: 12px;
+  }
+}

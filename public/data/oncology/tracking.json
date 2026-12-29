@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "evidence": "auto",
+  "cases": 3,
+  "methods": {
+    "identity": {
+      "medianDice": 0.4961662238925247,
+      "minDice": 0.0,
+      "folds": 0,
+      "noMatchCases": 2,
+      "notSampled": 19,
+      "candidates": 2,
+      "unmatchedLeft": 21,
+      "unmatchedRight": 20,
+      "medianSeconds": 0.14675799998803996
+    },
+    "rigid": {
+      "medianDice": 0.6873798757020403,
+      "minDice": 0.6237009830398618,
+      "folds": 0,
+      "noMatchCases": 1,
+      "notSampled": 15,
+      "candidates": 5,
+      "unmatchedLeft": 18,
+      "unmatchedRight": 17,
+      "medianSeconds": 2.6697463000018615
+    },
+    "affine": {
+      "medianDice": 0.7387834268344153,
+      "minDice": 0.6221239639068722,
+      "folds": 0,
+      "noMatchCases": 1,
+      "notSampled": 15,
+      "candidates": 5,
+      "unmatchedLeft": 18,
+      "unmatchedRight": 17,
+      "medianSeconds": 2.6636365999875125
+    },
+    "deformable": {
+      "medianDice": 0.8525342190315902,
+      "minDice": 0.6884196781530029,
+      "folds": 0,
+      "noMatchCases": 1,
+      "notSampled": 14,
+      "candidates": 6,
+      "unmatchedLeft": 17,
+      "unmatchedRight": 16,
+      "medianSeconds": 8.493306899996242
+    }
+  },
+  "ambiguousCases": 1,
+  "phaseConfirmed": 0,
+  "independentTracks": 0,
+  "precision": null,
+  "recall": null,
+  "treMm": null,
+  "mRECIST": null
+}

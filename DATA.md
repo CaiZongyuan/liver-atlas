@@ -52,6 +52,12 @@ The physiology lesson uses two hand-authored synthetic timelines and the [origin
 
 Data Atlas reports aggregate counts from the [October 2022 CRLM table](https://doi.org/10.7937/QXK2-QG03) and [Moawad et al., HCC-TACE-Seg, clinical table V2](https://doi.org/10.7937/TCIA.5FNA-0924), both TCIA, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each workbook is matched separately to the original collection in IDC v26. The audit counts unavailable fields, flags nonpositive follow-up gaps and compares elapsed days. Three HCC scan pairs underwent acquisition and SEG reference checks. All three require phase review. Source workbooks, patient keys, individual events, dates and native images remain local. The public data folder contains only aggregate counts and synthetic observations. [Protocol and results](research/oncology/README.md) · [HCC data paper](https://doi.org/10.1038/s41597-023-01928-3)
 
+### Longitudinal and survival experiments
+
+Lesson 30 uses [BAMF AIMI annotations](https://doi.org/10.5281/zenodo.8345959) on HCC-TACE-Seg in IDC v26. Only series marked AI segmentation enter the analysis. They are machine predictions. Available acquisition numbers and referenced CT instances do not establish contrast phase or longitudinal lesion identity. Public teaching uses an analytic phantom and aggregate QC. Paired image previews and review annotations are local to the experiment. [Tracking protocol](research/oncology/README.md#l30)
+
+Lesson 31 reports separate retrospective Cox analyses of TCIA CRLM, HCC-TACE-Seg and the [PLOS ONE CRLM Radiomics supplement](https://doi.org/10.1371/journal.pone.0307815.s008) (CC BY 4.0). Its two input tables contain 251 matching IDs, while the paper reports 241 participants. Its endpoint, inclusion criteria and time scale require reconciliation before any external validation. Individual predictions, clinical records and fold membership stay local. Only aggregate scores, binned curves, calibration summaries and counts enter the site. [Survival protocol](research/oncology/README.md#l31)
+
 ## Model and software credits
 
 - Wasserthal et al., [TotalSegmentator](https://doi.org/10.1148/ryai.230024), [task descriptions and licenses](https://github.com/wasserth/TotalSegmentator).
