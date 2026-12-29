@@ -36,6 +36,16 @@ Run `python scripts/spatial.py` with NumPy, SciPy and scikit-image to regenerate
 - `*.mesh` contains a gzip stream of records. Each consists of an eight-byte space-padded ASCII name, little-endian uint32 vertex and index counts, signed int16 XYZ triples and uint16 triangle indices.
 - `curves.json` contains selected historical scalar training traces from released fold 0 checkpoints. Activation maps use each layer's central slice, mean absolute channel response and independent percentile scaling. The output map is a single patch prediction.
 
+### Recomputable teaching plans
+
+Cases 01–03 support PlanSpec schema 1 on the cropped reference grid. Each plan identifies the case, grid, local XYZ frame, revision, selected label IDs and SHA-256 of the compressed mask and individual label file. The segment layer uses reference-adjusted task 570 labels. The local evaluator saves the two complementary masks, per-label measurements, overlap-aware totals, QC and file hashes under `runs/`. Distances sample shared faces inside the liver. Vascular impact remains unknown for these unrooted graphs. [Reproduction and conventions](research/README.md#planning-v2)
+
+The patient-specific lab exports PlanSpec schema 2. It binds each plan to the SHA-256 of `v3/caseNN.json`, which pins the corresponding v2 graph, teaching masks, automatic split model, and territory bytes. The gzip stream `v3/caseNN.bits` concatenates PV and HV in that order. Each array contains only reference liver voxels in row-major KJI order. Each system declares little-endian uint16 or uint32 codes. Zero means unknown. Positive codes are one-based indices into that graph's edge list, scoped to its revision. The per-edge segment table includes row zero.
+
+The lab displays reference graphs alongside independent QC of the cropped automatic split. Tied closest samples vote only when every closest sample has the same unique edge owner. A direct PV selection measures this geometric region. Subtrees use only reviewed bridges reachable from the recorded root. Adding an operator path record changes the plan mode to `assisted` and retains the reference provenance. HV direction goes outwards from the outlet. Clinical review remains unverified. Cuts follow centerlines through voxel cells. At-risk masks, separate unknown masks, and reported PV/HV overlaps cover retained tissue only. Missing root evidence yields unknown impact. These measurements do not model flow or liver function.
+
+The live K × J map indexes X-direction cut faces on the edited mask. Grey marks multiple crossings. The original fixed distance maps remain in their own lessons. A frozen comparison can include retrospective Dice. The native replay command checks the original masks, spacing and orientation, and writes full-size masks and LPS coordinates locally under `runs/`. No native cache is required to use the public lab.
+
 ## Model and software credits
 
 - Wasserthal et al., [TotalSegmentator](https://doi.org/10.1148/ryai.230024), [task descriptions and licenses](https://github.com/wasserth/TotalSegmentator).
