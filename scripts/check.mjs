@@ -1,6 +1,17 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { analyzeLabels, volumes } from "../src/review-data.js";
+import { defaultPlans, importPlan, unpack } from "../src/precision-data.js";
+import { evaluatePlan, makeGrid } from "../src/plan-engine.js";
+import { branchEvent, reviewedForest, selectedCodes } from "../src/vascular.js";
+import {
+  bezierBounds,
+  liveGeometry,
+  planContext,
+  readSegmentPlan,
+  segmentGeometry,
+  surfaceGeometry,
+} from "../src/plan-spec.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 const folder = "public/data/";
@@ -75,8 +86,12 @@ for (const group of Object.values(cohort.groups)) {
     }
   }
 }
+assert.deepEqual(
+  readdirSync(folder + "v3").sort(),
+  ["case01", "case02", "case03"].flatMap((id) => [id + ".bits", id + ".json"]),
+);
 for (const name of readdirSync(folder)) {
-  if (name === "v2") continue;
+  if (name === "v2" || name === "v3") continue;
   const src = readFileSync(folder + name);
   assert.match(name, /\.(webp|json|mask|mesh|bits)$/);
   if (name.endsWith(".webp")) {
@@ -143,6 +158,7 @@ for (const [id, c] of Object.entries(cases)) {
     assert.equal(masks.length, data.length / 2);
     const [depth, height, width] = c.shape;
     assert.equal(reportPlans.plans.length, 4);
+    checkPlanSpec(id, c, reportPlans.plans);
     reportPlans.plans.forEach((p, idx) => {
       let retained = 0,
         removed = 0,
@@ -329,6 +345,7 @@ for (const [id, c] of Object.entries(cases)) {
     for (let j = 0; j < tags.length; j++)
       assert.equal(!!labels[j], !!(tags[j] & 8));
     checkSpatial(id, c, tags, labels);
+    checkPrecision(id, c, tags, labels);
     const result = analyzeLabels(tags, labels, c);
     assert.equal(result.union, c.target);
     result.rows.forEach((row, i) => {
@@ -350,6 +367,172 @@ for (const [id, c] of Object.entries(cases)) {
 console.log(
   "Verified ten case volumes and meshes, plus three spatial case labs.",
 );
+function checkPrecision(id, c, tags, marks) {
+  const read = (dir, ext) => readFileSync(folder + dir + "/" + id + ext);
+  const hash = (buffer) => createHash("sha256").update(buffer).digest("hex");
+  const raw = read("v3", ".json"),
+    meta = JSON.parse(raw);
+  const packed = read("v3", ".bits");
+  assert.equal(hash(packed), meta.territorySha256);
+  assert.equal(meta.graphSha256, manifest.sha256[id + "-graph.json"]);
+  assert.equal(meta.auto.splitSha256, manifest.sha256[id + "-split.bits"]);
+  assert.equal(
+    meta.auto.modelSha256,
+    JSON.parse(readFileSync(v2 + "split.json")).sha256,
+  );
+  assert.doesNotMatch(raw.toString(), /PatientID|InstanceUID|DICOM|[A-Z]:\\/i);
+  const refs = {
+    vascularSha256: hash(raw),
+    maskSha256: hash(readFileSync(folder + id + ".mask")),
+    labelsSha256: hash(readFileSync(folder + id + "-labels.bits")),
+  };
+  const data = unpack(
+    id,
+    c,
+    refs,
+    meta,
+    JSON.parse(read("v2", "-graph.json")),
+    Uint8Array.from(gunzipSync(packed)).buffer,
+  );
+  const grid = makeGrid({ ...data, tags, marks });
+  const { plans } = JSON.parse(read("v2", "-plans.json"));
+  const expected = gunzipSync(read("v2", "-plans.bits"));
+  const [base, region] = defaultPlans(data, plans);
+  const r = evaluatePlan(region, grid);
+  const index = data.layers.PV.tree.edges.findIndex(
+    (e) => e.id === region.geometry.branchIds[0],
+  );
+  assert.equal(r.volumetry.removedVoxels, data.layers.PV.counts[index + 1]);
+  assert.throws(() =>
+    importPlan(
+      { ...region, geometry: { ...region.geometry, includeDescendants: true } },
+      data,
+    ),
+  );
+  assert.throws(() =>
+    importPlan(
+      { ...region, inputRefs: { ...refs, vascularSha256: "expired" } },
+      data,
+    ),
+  );
+  for (const [i, plan] of plans.entries()) {
+    const result = evaluatePlan(
+      { ...base, geometry: surfaceGeometry(plan.surface) },
+      grid,
+    );
+    for (let n = 0; n < grid.roi.length; n++) {
+      if ((result.flags[n] & 1) !== ((expected[grid.roi[n]] >> i) & 1))
+        throw Error(id + " voxel mismatch");
+    }
+    assert.equal(result.volumetry.retainedTargetMl, plan.retainedTargetMl);
+    assert.equal(result.vesselImpact.unknownEitherMl, plan.retainedMl);
+    for (const s of ["PV", "HV"]) {
+      assert.equal(result.vesselImpact[s].atRiskMl, null);
+      const events = Object.entries(result.vesselImpact[s].events);
+      assert.deepEqual(
+        events.filter(([, e]) => e.status === "crossing").map(([id]) => id),
+        plan.edges[s].crossed,
+      );
+    }
+  }
+}
+
+const phantom = {
+  tree: {
+    nodes: [{ id: 0, degree: 1, component: 1 }],
+    edges: [
+      [0, 1],
+      [1, 2],
+      [1, 3],
+    ].map(([source, target], n) => ({ source, target, id: "PV-" + (n + 1) })),
+  },
+  bridgeIds: ["PV-1", "PV-2", "PV-3"],
+};
+const review = {
+  rootId: 0,
+  edgeIds: phantom.bridgeIds,
+  evidence: "phantom",
+  reviewedAt: "synthetic",
+};
+const forest = reviewedForest(phantom, [review]);
+assert.equal(forest.get("PV-2").parent, "PV-1");
+assert.throws(() => reviewedForest(phantom, [review, review]));
+assert.throws(() =>
+  reviewedForest(phantom, [{ ...review, edgeIds: ["PV-2"] }]),
+);
+assert.deepEqual(
+  [
+    ...selectedCodes(phantom, forest, {
+      system: "PV",
+      includeDescendants: true,
+      branchIds: ["PV-1"],
+    }),
+  ],
+  [1, 2, 3],
+);
+assert.equal(
+  branchEvent(
+    [
+      [0, 0, 0],
+      [0, 0, 4],
+    ],
+    [1, 1, 5],
+    [1, 1, 1, 1, 1],
+    [0, 1, 0, 1, 0],
+  ).crossingsKji.length,
+  4,
+);
+
+function checkPlanSpec(id, c, plans) {
+  const sha = (name) =>
+    createHash("sha256")
+      .update(readFileSync(folder + name))
+      .digest("hex");
+  const context = planContext(id, c, {
+    maskSha256: sha(id + ".mask"),
+    labelsSha256: sha(id + "-labels.bits"),
+  });
+  const spec = {
+    ...context,
+    planId: "baseline",
+    revision: 1,
+    geometry: segmentGeometry([8, 5, 7, 6]),
+  };
+  const ids = readSegmentPlan(JSON.parse(JSON.stringify(spec)), context);
+  const [baseline, plane, sphere, curved] = plans;
+  assert.deepEqual(spec.geometry, surfaceGeometry(baseline.surface));
+  const preview = volumes(c, ids);
+  assert.equal(preview.liver * c.unit, baseline.retainedMl);
+  assert.equal(preview.tumor * c.unit, baseline.retainedTargetMl);
+  assert.equal(preview.fraction, baseline.nonTumorFraction);
+  assert.deepEqual(
+    preview.perLabel.map((n) => n * c.unit),
+    baseline.byLabel.map((r) => r.retainedMl),
+  );
+  assert.equal(surfaceGeometry(plane.surface).removedSide, "positive");
+  assert.equal(surfaceGeometry(sphere.surface).kind, "sphere");
+  const live = liveGeometry(bezierBounds(c, plane), 32, 0);
+  assert.equal(live.removedSide, surfaceGeometry(curved.surface).removedSide);
+  const controls = curved.surface.controlsMm.flat();
+  assert.equal(live.controlsMm.length, 16);
+  live.controlsMm
+    .flat()
+    .forEach((v, i) => assert.ok(Math.abs(v - controls[i]) < 1e-9));
+  for (const change of [
+    { mode: "auto" },
+    { schemaVersion: 2 },
+    { caseId: "other" },
+    { grid: {} },
+    { inputRefs: { ...context.inputRefs, maskSha256: "stale" } },
+    { geometry: live },
+    { targetLabelIds: [] },
+    { revision: 0 },
+  ])
+    assert.throws(() => readSegmentPlan({ ...spec, ...change }, context));
+  for (const invalid of [[0], [9], [true], [1, 1]])
+    assert.throws(() => segmentGeometry(invalid));
+}
+
 function checkSpatial(id, c, tags, labels) {
   const read = (suffix) => readFileSync(folder + id + suffix);
   const spatial = JSON.parse(read("-spatial.json"));

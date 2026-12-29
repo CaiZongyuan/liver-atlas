@@ -24,8 +24,8 @@ def heights(points, y, z):
     p = p.reshape(4, 4, 3)
     y0, z0 = p[0, 0, 1:]
     y1, z1 = p[-1, -1, 1:]
-    if (y1 <= y0 or z1 <= z0 or not np.allclose(p[:, :, 1], np.linspace(y0, y1, 4))
-            or not np.allclose(p[:, :, 2], np.linspace(z0, z1, 4)[:, None])):
+    if (y1 <= y0 or z1 <= z0 or not np.allclose(p[:, :, 1], np.linspace(y0, y1, 4), rtol=0, atol=1e-8)
+            or not np.allclose(p[:, :, 2], np.linspace(z0, z1, 4)[:, None], rtol=0, atol=1e-8)):
         raise ValueError('expected regular monotone YZ control lattice')
     u = (np.asarray(y) - y0) / (y1 - y0)
     v = (np.asarray(z) - z0) / (z1 - z0)

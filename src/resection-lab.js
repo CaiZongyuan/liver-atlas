@@ -2,6 +2,8 @@ import * as T from "three";
 import { $, cases, caseName, dot, fetchData, inflate, t } from "./common.js";
 import { createViewer } from "./viewer.js";
 import { stats } from "./lab.js";
+import { planFiles } from "./plan-files.js";
+import { bezierBounds, liveGeometry } from "./plan-spec.js";
 
 const CASE_IDS = ["case01", "case02", "case03"];
 
@@ -45,18 +47,6 @@ function buildRowPrefixes(tags, shape) {
     totalTumor += tc;
   }
   return { rowMap, liverPref, tumorPref, totalLiver, totalTumor };
-}
-
-function bezierBounds(c, plan) {
-  const [D, H] = c.shape;
-  const [dz, dy] = c.sp;
-  return {
-    x0: plan.surface.pointMm[0],
-    y0: -5,
-    y1: dy * (H - 1) + 5,
-    z0: -5,
-    z1: dz * (D - 1) + 5,
-  };
 }
 
 function slicerComparisonAccordion(mode) {
@@ -146,6 +136,7 @@ export async function mountLiveBezierLab(host, viewerHtml, signal) {
       </label>
     </div>
     <div id="rlab-stats" aria-live="polite"></div>
+    <div id="rlab-plan"></div>
     <div class="rlab-axial-box">
       <div class="between" style="margin-bottom:6px">
         <span class="mono">${t("LIVE AXIAL CUT PREVIEW", "实时轴位切面剖视")}</span>
@@ -173,6 +164,9 @@ export async function mountLiveBezierLab(host, viewerHtml, signal) {
 
   async function loadCase(id) {
     activeCtrl?.abort();
+    state = null;
+    const files = host.querySelector("#rlab-plan");
+    files.replaceChildren();
     activeCtrl = new AbortController();
     const s = activeCtrl.signal;
     signal.addEventListener("abort", () => activeCtrl.abort(), { once: true });
@@ -204,8 +198,8 @@ export async function mountLiveBezierLab(host, viewerHtml, signal) {
     const tags = new Uint16Array(maskBuf);
     const pref = buildRowPrefixes(tags, c.shape);
     const bounds = bezierBounds(c, plans.plans[1]);
-    const uTerm = new Float32Array(H);
-    const vTerm = new Float32Array(D);
+    const uTerm = new Float64Array(H);
+    const vTerm = new Float64Array(D);
     for (let j = 0; j < H; j++) {
       const u = (j * dy - bounds.y0) / (bounds.y1 - bounds.y0);
       uTerm[j] = 3 * u * (1 - u);
@@ -232,6 +226,9 @@ export async function mountLiveBezierLab(host, viewerHtml, signal) {
       tags,
       draw,
     };
+    planFiles(files, id, s, () => ({
+      geometry: liveGeometry(bounds, delta, offset),
+    }));
     update();
   }
 
@@ -264,7 +261,7 @@ export async function mountLiveBezierLab(host, viewerHtml, signal) {
         const slot = rowMap[rowBase + j];
         if (slot < 0) continue;
         const xCutMm = baseX + vk * uTerm[j];
-        const iCut = Math.floor(xCutMm / dx);
+        const iCut = Math.floor((xCutMm + 1e-9) / dx);
         if (iCut < 0) continue;
         const ci = iCut >= W ? W - 1 : iCut;
         const idx = slot * W + ci;
@@ -325,7 +322,7 @@ export async function mountLiveBezierLab(host, viewerHtml, signal) {
     const vkSlice = delta * vTerm[sliceK];
     const cutCols = new Int16Array(H);
     for (let j = 0; j < H; j++) {
-      const iCut = Math.floor((baseX + vkSlice * uTerm[j]) / dx);
+      const iCut = Math.floor((baseX + vkSlice * uTerm[j] + 1e-9) / dx);
       cutCols[j] = iCut;
       const rowOff = sliceOffset + j * W;
       for (let i = 0; i < W; i++) {

@@ -35,7 +35,8 @@ export async function createViewer(host, id, mode, signal, sync) {
   const hero = mode === "home";
   const canvas = host.querySelector("canvas");
   const bundles = [mode === "veins" ? id + "-veins" : id];
-  if (mode === "review" || mode === "risk") bundles.push(id + "-labels");
+  if (["review", "risk", "precision"].includes(mode))
+    bundles.push(id + "-labels");
   if (["segments", "plan", "review", "dual"].includes(mode))
     bundles.push(id + "-parts");
   if (mode === "compare" || mode === "plan") bundles.push(id + "-error");
@@ -108,7 +109,14 @@ export async function createViewer(host, id, mode, signal, sync) {
     objects.cursor = ring;
     model.add(ring);
   }
-  const overlay = ["risk", "dual", "graph", "surface", "bezier"].includes(mode)
+  const overlay = [
+    "risk",
+    "dual",
+    "graph",
+    "surface",
+    "bezier",
+    "precision",
+  ].includes(mode)
     ? overlays(model, center)
     : null;
   let pitch = mode === "bezier" ? 0.1 : 0.12,
@@ -197,6 +205,19 @@ export async function createViewer(host, id, mode, signal, sync) {
       show("tumor", colors.tumor, 0.9, 2);
       show("pv", colors.pv, 0.32, 1);
       show("hv", colors.hv, 0.32, 1);
+    } else if (mode === "precision") {
+      show("liver", colors.liver, 0.1, 2);
+      show("pv", colors.pv, opt.system === "PV" ? 0.35 : 0.08, 1);
+      show("hv", colors.hv, opt.system === "HV" ? 0.35 : 0.08, 1);
+      for (const key of Object.keys(objects)) {
+        if (key.startsWith("L"))
+          show(
+            key,
+            colors.tumor,
+            opt.targets?.includes(String(Number(key.slice(1)) + 1)) ? 1 : 0.18,
+            2,
+          );
+      }
     } else if (mode === "graph") {
       show("liver", colors.liver, 0.13, 2);
       show("tumor", colors.tumor, 0.76, 2);
@@ -300,10 +321,15 @@ export async function createViewer(host, id, mode, signal, sync) {
       if (hit) active.onPick(hit.index);
       return;
     }
-    if (mode === "graph") {
+    if (mode === "graph" || mode === "precision") {
       ray.params.Line.threshold = 2;
       const hit = ray.intersectObjects(overlay.paths(), false)[0];
       if (hit) active.onPick(hit.object.userData.edge, hit.index);
+      else if (mode === "precision") {
+        ray.params.Points.threshold = 2;
+        const face = ray.intersectObjects(overlay.cuts(), false)[0];
+        if (face) active.onCut?.(face.index);
+      }
       return;
     }
     const targets = Object.entries(objects).filter(([key]) =>

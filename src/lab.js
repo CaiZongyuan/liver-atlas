@@ -7,7 +7,6 @@ import {
   $,
   pct,
   table,
-  sum,
   choose,
   fetchData,
   practiceSelections,
@@ -15,6 +14,9 @@ import {
   presetNames,
   mean,
 } from "./common.js";
+import { volumes } from "./review-data.js";
+import { planFiles } from "./plan-files.js";
+import { segmentGeometry } from "./plan-spec.js";
 
 const fixed = (v) => v.toFixed(3);
 export function anatomy(host, draw, signal) {
@@ -167,15 +169,10 @@ export function plan(host, draw, c, signal, id) {
   function change(ids) {
     stop();
     progress = 0;
-    removed = ids;
-    practiceSelections.set(
-      id,
-      [...ids].sort((a, b) => a - b),
-    );
+    removed = segmentGeometry(ids).ids;
+    practiceSelections.set(id, removed);
     render();
-    const keep = (a) => sum(a.filter((_, i) => !ids.includes(i + 1)));
-    const l = keep(c.counts),
-      b = keep(c.burden);
+    const data = volumes(c, removed);
     const same = (i) =>
       presets[i].length === ids.length &&
       presets[i].every((k) => ids.includes(k));
@@ -189,14 +186,11 @@ export function plan(host, draw, c, signal, id) {
       );
     $("#report").innerHTML =
       stats([
-        [ml(l), t("Retained mL", "保留 mL")],
-        [ml(b), t("Lesion mL", "残留病灶 mL")],
-        [
-          pct((l - b) / (c.liver - sum(c.burden))),
-          t("Excluding lesions", "扣瘤后比例"),
-        ],
+        [ml(data.liver), t("Retained mL", "保留 mL")],
+        [ml(data.tumor), t("Retained lesion union mL", "保留侧病灶并集 mL")],
+        [pct(data.fraction), t("Excluding lesions", "扣瘤后比例")],
       ]) +
-      `<p class="caption">${t("Reference remnant", "参考保留区")} ${ml(c.rem)} mL · ${t("Overlapping reference labels", "与保留区相交的标签数")} ${c.lesions.filter((l) => keep(l.parts) > 0).length}/${c.lesions.length}</p>`;
+      `<p class="caption">${t("Reference remnant", "参考保留区")} ${ml(c.rem)} mL · ${t("Overlapping reference labels", "与保留区相交的标签数")} ${data.perLabel.filter((n) => n > 0).length}/${c.lesions.length}</p>`;
   }
   host
     .querySelectorAll("#presets button")
@@ -251,6 +245,13 @@ export function plan(host, draw, c, signal, id) {
   );
   signal.addEventListener("abort", stop, { once: true });
   change(removed);
+  planFiles(
+    host,
+    id,
+    signal,
+    () => ({ geometry: segmentGeometry(removed) }),
+    change,
+  );
 }
 export function stats(items) {
   return `<div class="measure">${items.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>`;

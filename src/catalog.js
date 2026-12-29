@@ -31,8 +31,8 @@ function paths() {
       "data/plan",
       t("A case conference", "从盲读到病例讨论"),
       t(
-        "Work through four tasks on cases 01–03, from marking a finding to preparing a review sheet.",
-        "用病例 01–03 完成四项任务，从盲读标记到整理讨论单。",
+        "Work through five tasks on cases 01–03, from marking a finding to preparing a review sheet.",
+        "用病例 01–03 完成五项任务，从盲读标记到整理讨论单。",
       ),
     ],
   ];
@@ -59,6 +59,10 @@ function groups(path) {
       dual: t(
         "Compare remnant volumes and label overlap.",
         "比较保留量与病灶标签交叠。",
+      ),
+      "precision-plan": t(
+        "Edit local cuts, inspect branch territories and compare four plans.",
+        "编辑局部切除区域，复核血管分支归属，并排比较四套方案。",
       ),
       review: t(
         "Check the evidence and print a discussion sheet.",
@@ -113,6 +117,7 @@ export function catalog(selected) {
     challenge: "slicer",
     risk: "veins",
     dual: "plan",
+    "precision-plan": "plan",
     review: "lesions",
   };
   function row([id, name, desc]) {

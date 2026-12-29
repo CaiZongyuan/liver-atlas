@@ -219,6 +219,12 @@ async function render() {
     return;
   }
   if (slug === "challenge") return challenge(id, signal);
+  if (slug === "precision-plan") {
+    const { mountPrecision } = await import("./precision.js");
+    if (!signal.aborted) await mountPrecision(id, viewer, signal);
+    if (!signal.aborted) createIcons({ icons });
+    return;
+  }
   if (slug === "risk" || slug === "dual") {
     const panel = $("#exercise");
     panel.inert = true;

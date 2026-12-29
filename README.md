@@ -12,6 +12,10 @@
 
 <p align="center"><b>27 lessons</b>　 · 　<b>10 public CT cases</b>　 · 　<b>3 case conferences</b>　 · 　<b>2 languages</b></p>
 
+## Compare four resections on one CT
+
+Open **Case practice → Patient-specific planning** for Cases 01–03. Try a segment selection, a portal branch region, a curved cut or several local shapes. Click the CT to inspect both vascular systems, then compare the four plans at the same slice and camera angle. Export the plans for local voxel-level replay. Branch territories are geometric estimates. Downstream impact stays unknown on unreviewed paths. [Open Case 01 →](https://caizongyuan.github.io/liver-atlas/#/en/precision-plan/case01) · [Methods and limitations](DATA.md#recomputable-teaching-plans)
+
 ## Can you spot what the model missed?
 
 Start with **Case 01**. Scroll through the CT and mark any sites the AI may have missed. Lock your marks, reveal the reference masks and check each label against adjacent slices. Then follow a nearby vein back to the image.
@@ -76,7 +80,7 @@ Teal shows the retained liver and coral shows the selected segments moving away.
 | **26**　[Two clicks to revise a mask](https://caizongyuan.github.io/liver-atlas/#/en/clicks) | nnInteractive v2.0 |
 | **27**　[197 paired scans](https://caizongyuan.github.io/liver-atlas/#/en/cohort) | FROC · 95% CI |
 
-All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and the four case conference exercises. Use the language switcher to keep your place when changing languages.
+All ten cases support lesion and vessel review. Cases 01–03 also include individual label masks, eight-segment predictions and five case conference exercises. Use the language switcher to keep your place when changing languages.
 
 ## Run locally
 

@@ -5,6 +5,7 @@ import {
   dot,
   fetchData,
   inflate,
+  saveRecord,
   table,
   t,
 } from "./common.js";
@@ -17,15 +18,7 @@ import {
 } from "./conference.js";
 import { stats } from "./lab.js";
 
-export function saveRecord(filename, data) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-  );
-  a.download = filename + ".json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
+export { saveRecord };
 
 export function pointOnSlice(event, c) {
   const rect = event.currentTarget.getBoundingClientRect();

@@ -308,6 +308,11 @@ export function overlays(model, center) {
         dots(info.cross, 0xbb1c3d, 6, 6);
         cursor = dots([info.point], 0xffcf38, 12, 8);
       } else if (info.edges) {
+        if (info.cutCloud) {
+          const cut = dots(info.cutCloud, 0x258d80, 3, 3, 0.58);
+          if (cut) cut.userData.cut = true;
+          dots(info.cross, 0xc43257, 6, 7);
+        }
         info.edges.forEach((points, index) => {
           const selected = index === info.index;
           const color = selected
